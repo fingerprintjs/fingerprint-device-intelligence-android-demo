@@ -30,6 +30,7 @@ private val expectedJson = """
     "smartSignals": {
         "activeCall": false,
         "clonedApp": false,
+        "compromisedDeviceIntegrity": false,
         "developerTools": false,
         "deviceDetails": {
             "device_manufacturer": "Samsung",
