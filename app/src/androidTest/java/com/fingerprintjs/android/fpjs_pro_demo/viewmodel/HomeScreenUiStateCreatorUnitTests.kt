@@ -32,6 +32,11 @@ private val expectedJson = """
         "clonedApp": false,
         "compromisedDeviceIntegrity": false,
         "developerTools": false,
+        "deviceDetails": {
+            "device_manufacturer": "Samsung",
+            "device_model": "SM-G991U",
+            "os_version": "13.0.0"
+        },
         "emulator": false,
         "factoryReset": {
             "time": "2024-02-05T14:54:36Z",
