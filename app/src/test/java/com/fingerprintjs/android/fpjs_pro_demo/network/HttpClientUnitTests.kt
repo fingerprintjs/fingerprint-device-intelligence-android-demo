@@ -40,9 +40,7 @@ class HttpClientUnitTests {
         val httpClient = httpClientWith(MockResponseInterceptor(code = 200, body = "{}"))
 
         listOf("Bearer ke\ny", "Bearer kéy").forEach { value ->
-            val result = runBlocking {
-                httpClient.request(url = URL, headers = mapOf("Authorization" to value))
-            }
+            val result = runBlocking { httpClient.request(url = URL, headers = mapOf("Authorization" to value)) }
 
             TestCase.assertTrue(result.getError() is HttpClient.Error.Unknown)
         }
