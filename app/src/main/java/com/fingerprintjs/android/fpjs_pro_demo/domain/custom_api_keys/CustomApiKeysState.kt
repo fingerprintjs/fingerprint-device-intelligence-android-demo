@@ -8,6 +8,9 @@ data class CustomApiKeysState(
     val region: Configuration.Region,
     val enabled: Boolean,
 ) {
+    fun endpointUrl(defaultEndpointUrl: String): String =
+        if (enabled) region.endpointUrl else defaultEndpointUrl
+
     companion object {
         val Default: CustomApiKeysState = CustomApiKeysState(
             public = "",

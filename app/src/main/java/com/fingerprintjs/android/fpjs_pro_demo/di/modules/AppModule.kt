@@ -1,5 +1,6 @@
 package com.fingerprintjs.android.fpjs_pro_demo.di.modules
 
+import com.fingerprintjs.android.fpjs_pro_demo.constants.Credentials
 import com.fingerprintjs.android.fpjs_pro_demo.di.AppScope
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashReporter
 import dagger.Module
@@ -19,6 +20,11 @@ class AppModule {
     @AppScope
     @Named("networkTimeoutMillis")
     fun provideNetworkCallTimeoutMillis(): Int = 60_000
+
+    @Provides
+    @AppScope
+    @Named("defaultEndpointUrl")
+    fun provideDefaultEndpointUrl(): String = Credentials.endpointUrl
 
     @Provides
     @AppScope
