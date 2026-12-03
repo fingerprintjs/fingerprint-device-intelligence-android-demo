@@ -5,6 +5,7 @@ import com.fingerprint.android.FingerprintException
 import com.fingerprint.android.FingerprintFactory
 import com.fingerprintjs.android.fpjs_pro_demo.App
 import com.fingerprintjs.android.fpjs_pro_demo.constants.Credentials
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashContextRecorder
 import com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys.CustomApiKeysUseCase
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
@@ -31,6 +32,7 @@ class IdentificationProvider @Inject constructor(
     @Named("defaultEndpointUrl") defaultEndpointUrl: Lazy<String>,
     private val app: App,
     private val scope: CoroutineScope,
+    private val crashContextRecorder: CrashContextRecorder,
 ) {
     private val secureRandom = SecureRandom()
 
@@ -59,6 +61,7 @@ class IdentificationProvider @Inject constructor(
                 Err(e.error)
             }
         }
+        crashContextRecorder.recordIdentification(result)
         return VisitorIdResponse(result, secret)
     }
 }
