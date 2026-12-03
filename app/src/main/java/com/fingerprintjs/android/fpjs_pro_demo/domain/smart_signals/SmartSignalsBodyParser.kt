@@ -344,12 +344,12 @@ class SmartSignalsBodyParser @Inject constructor(
 
     private fun SmartSignalsErrorDto.toSmartSignalsError(): SmartSignalsError.APIError {
         return when (this.error.code) {
-            "TokenRequired" -> SmartSignalsError.TokenRequired
-            "TokenNotFound" -> SmartSignalsError.TokenNotFound
-            "SubscriptionNotActive" -> SmartSignalsError.SubscriptionNotActive
-            "WrongRegion" -> SmartSignalsError.WrongRegion
-            "FeatureNotEnabled" -> SmartSignalsError.FeatureNotEnabled
-            "RequestNotFound" -> SmartSignalsError.RequestNotFound
+            "secret_api_key_required" -> SmartSignalsError.TokenRequired
+            "secret_api_key_not_found" -> SmartSignalsError.TokenNotFound
+            "subscription_not_active" -> SmartSignalsError.SubscriptionNotActive
+            "wrong_region" -> SmartSignalsError.WrongRegion
+            "feature_not_enabled" -> SmartSignalsError.FeatureNotEnabled
+            "event_not_found" -> SmartSignalsError.RequestNotFound
             else -> SmartSignalsError.UnknownApiError
         }
     }

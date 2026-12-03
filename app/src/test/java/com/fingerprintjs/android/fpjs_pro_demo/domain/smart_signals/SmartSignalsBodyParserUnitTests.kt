@@ -339,7 +339,7 @@ class SmartSignalsBodyParserUnitTests {
             {
                 "error": {
                     "message": "some_value",
-                    "code": "TokenRequired"
+                    "code": "secret_api_key_required"
                 }
             }
             """.trimIndent()
