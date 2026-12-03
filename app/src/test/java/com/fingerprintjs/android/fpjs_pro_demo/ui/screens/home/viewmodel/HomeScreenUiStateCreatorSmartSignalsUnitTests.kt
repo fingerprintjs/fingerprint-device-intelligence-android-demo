@@ -68,6 +68,10 @@ class HomeScreenUiStateCreatorSmartSignalsUnitTests {
         content as HomeScreenUiState.Content.LoadingOrSuccess
         TestCase.assertTrue(content.isSmartSignalsLoading)
         TestCase.assertEquals(stateMocks.fingerprintJSResponse.visitorId, content.visitorId)
+        TestCase.assertEquals(
+            content.prettifiedProps.filter { it.isSmartSignal || it.name in SMART_SIGNAL_IDENTIFICATION_ROWS },
+            content.prettifiedProps.filter { it.isLoadedWithSmartSignals },
+        )
     }
 
     @Test

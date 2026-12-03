@@ -206,12 +206,15 @@ class HomeScreenUiStateCreator @Inject constructor(
         fun identificationProperty(
             name: String,
             value: String?,
-            unavailableValue: String = StringConstants.NOT_AVAILABLE,
+            isLoadedWithSmartSignals: Boolean = false,
         ): PrettifiedProperty {
+            val unavailableValue =
+                if (isLoadedWithSmartSignals) smartSignalsUnavailableValue else StringConstants.NOT_AVAILABLE
             return PrettifiedProperty(
                 name = name,
                 value = value ?: unavailableValue,
                 isValueFaded = value == null,
+                isLoadedWithSmartSignals = isLoadedWithSmartSignals,
             )
         }
 
@@ -221,11 +224,7 @@ class HomeScreenUiStateCreator @Inject constructor(
             value: T.() -> String?,
         ): PrettifiedProperty {
             val extracted = (smartSignals?.let(from) as? SmartSignalInfo.Success)?.typedData?.value()
-            return identificationProperty(
-                name = name,
-                value = extracted,
-                unavailableValue = smartSignalsUnavailableValue,
-            )
+            return identificationProperty(name = name, value = extracted, isLoadedWithSmartSignals = true)
         }
 
         return HomeScreenUiState.Content.LoadingOrSuccess(

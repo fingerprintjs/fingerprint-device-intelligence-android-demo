@@ -50,6 +50,7 @@ data class PrettifiedProperty(
     val onLongClick: () -> Unit = {},
     val onLongClickEnabled: Boolean = false,
     val isSmartSignal: Boolean = false,
+    val isLoadedWithSmartSignals: Boolean = isSmartSignal,
     val onSmartSignalClick: () -> Unit = {},
     val note: String? = null,
     val smartSignalLinkText: String = StringConstants.SMART_SIGNAL
@@ -78,8 +79,8 @@ fun EventPrettifiedView(
                     note = property.note,
                     smartSignalLinkText = property.smartSignalLinkText,
                     isLast = index == properties.lastIndex,
-                    isLoading = if (property.isSmartSignal) {
-                        isSmartSignalsLoading
+                    isLoading = if (property.isLoadedWithSmartSignals) {
+                        isLoading || isSmartSignalsLoading
                     } else {
                         isLoading
                     }
