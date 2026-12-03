@@ -1,9 +1,20 @@
 package com.fingerprintjs.android.fpjs_pro_demo.domain.smart_signals
 
+import com.fingerprintjs.android.fpjs_pro_demo.di.components.common.CommonComponentStorage
+import com.fingerprintjs.android.fpjs_pro_demo.network.HttpClient
+import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Ok
+import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.get
+import com.github.michaelbull.result.getError
 import junit.framework.TestCase
 import org.junit.Test
+import java.io.InterruptedIOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 class SmartSignalsProviderUnitTests {
+    private val parser = CommonComponentStorage.commonComponent.smartSignalsBodyParser()
 
     @Test
     fun buildProxyRequest_appendsSecretAsQueryParameter() {
@@ -111,4 +122,82 @@ class SmartSignalsProviderUnitTests {
         TestCase.assertFalse(request.headers.containsKey("Auth-API-Key"))
         TestCase.assertFalse(request.url.contains("secret="))
     }
+
+    @Test
+    fun responseOf_apiErrorWithCustomKeys_returnsSpecificApiError() {
+        mapOf(
+            "secret_api_key_required" to SmartSignalsError.TokenRequired,
+            "secret_api_key_not_found" to SmartSignalsError.TokenNotFound,
+            "subscription_not_active" to SmartSignalsError.SubscriptionNotActive,
+            "wrong_region" to SmartSignalsError.WrongRegion,
+            "feature_not_enabled" to SmartSignalsError.FeatureNotEnabled,
+            "event_not_found" to SmartSignalsError.RequestNotFound,
+            "TokenNotFound" to SmartSignalsError.UnknownApiError,
+        ).forEach { (code, expected) ->
+            TestCase.assertEquals(code, expected, responseFor(errorBody(code), 403).getError())
+        }
+    }
+
+    @Test
+    fun responseOf_apiErrorWithDefaultKeys_returnsUnknownApiError() {
+        val result = responseFor(body = errorBody("wrong_region"), code = 403, isCustomKeys = false)
+
+        TestCase.assertEquals(SmartSignalsError.UnknownApiError, result.getError())
+    }
+
+    @Test
+    fun responseOf_serverErrorWithHtmlBody_returnsParseError() {
+        TestCase.assertEquals(SmartSignalsError.ParseError, responseFor("<html>Bad Gateway</html>", 502).getError())
+    }
+
+    @Test
+    fun responseOf_successWithMalformedBody_returnsParseError() {
+        listOf(null, "", "<html></html>", "[]", "{\"emulator\":").forEach { body ->
+            TestCase.assertEquals("body: $body", SmartSignalsError.ParseError, responseFor(body, 200).getError())
+        }
+    }
+
+    @Test
+    fun responseOf_ioTimeout_returnsTimeout() {
+        listOf(SocketTimeoutException("timeout"), InterruptedIOException("timeout")).forEach { cause ->
+            TestCase.assertEquals(SmartSignalsError.Timeout, responseFor(Err(HttpClient.Error.IO(cause))).getError())
+        }
+    }
+
+    @Test
+    fun responseOf_ioConnectionFailure_returnsNetworkErrorWithCause() {
+        val cause = UnknownHostException()
+
+        val result = responseFor(Err(HttpClient.Error.IO(cause)))
+
+        TestCase.assertEquals(SmartSignalsError.NetworkError(cause = cause), result.getError())
+    }
+
+    @Test
+    fun responseOf_unknownError_returnsUnknown() {
+        val result = responseFor(Err(HttpClient.Error.Unknown(IllegalArgumentException())))
+
+        TestCase.assertEquals(SmartSignalsError.Unknown, result.getError())
+    }
+
+    @Test
+    fun responseOf_successWithValidBody_returnsSmartSignals() {
+        val result = responseFor(body = """{ "emulator": true }""", code = 200, isCustomKeys = false)
+
+        TestCase.assertTrue(result.get()?.emulator is SmartSignalInfo.Success)
+    }
+
+    private fun responseFor(body: String?, code: Int, isCustomKeys: Boolean = true) =
+        responseFor(httpResult = Ok(HttpClient.Response(body = body, code = code)), isCustomKeys = isCustomKeys)
+
+    private fun responseFor(
+        httpResult: Result<HttpClient.Response, HttpClient.Error<*>>,
+        isCustomKeys: Boolean = true,
+    ) = SmartSignalsProvider.responseOf(
+        httpResult = httpResult,
+        parser = parser,
+        isCustomKeys = isCustomKeys,
+    )
+
+    private fun errorBody(code: String) = """{ "error": { "code": "$code", "message": "message" } }"""
 }

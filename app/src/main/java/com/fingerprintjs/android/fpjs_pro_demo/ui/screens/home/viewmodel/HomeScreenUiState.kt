@@ -102,30 +102,6 @@ data class HomeScreenUiState(
                 override val onButtonCLick = onGotoApiKeysSettings
             }
 
-            class SecretApiKeyMismatch(
-                onGotoApiKeysSettings: () -> Unit,
-            ) : Error {
-                override val image = Icons.Outlined.ErrorOutline
-                override val title = "Failed to fetch Smart Signals"
-                override val description = "The provided secret API key is invalid. Make sure that provided " +
-                    "public and secret API keys belong to the same application."
-                override val links = emptyList<LinkableText.Link>()
-                override val buttonTitle: String = "Go to API Keys"
-                override val onButtonCLick = onGotoApiKeysSettings
-            }
-
-            class SecretApiKeyInvalid(
-                onGotoApiKeysSettings: () -> Unit,
-            ) : Error {
-                override val image = Icons.Outlined.ErrorOutline
-                override val title = "Failed to fetch Smart Signals"
-                override val description = "The provided secret API key is either missing or invalid. " +
-                    "Please double-check that the key was entered correctly."
-                override val links = emptyList<LinkableText.Link>()
-                override val buttonTitle: String = "Go to API Keys"
-                override val onButtonCLick = onGotoApiKeysSettings
-            }
-
             class Unknown(
                 onSupportClicked: () -> Unit,
                 onReload: () -> Unit,

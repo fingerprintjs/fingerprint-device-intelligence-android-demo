@@ -15,6 +15,7 @@ import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.viewmodel.HomeScr
 import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.viewmodel.HomeScreenUiStateCreator
 import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.views.links_dropdown_menu.AppBarDropdownMenuItem
 import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.settings.details.SettingsDetailsUiState
+import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.get
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -81,7 +82,7 @@ class StateMocks @Inject constructor(
         with(homeScreenUiStateCreator) {
             HomeScreenUiState.Content.LoadingOrSuccess.create(
                 fingerprintJSProResponse = fingerprintJSResponse,
-                smartSignals = smartSignals,
+                smartSignalsResponse = Ok(smartSignals),
                 isLoading = false,
                 isSmartSignalsLoading = false,
                 isAnyLocationPermissionGranted = false

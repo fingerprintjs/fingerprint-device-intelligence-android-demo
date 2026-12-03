@@ -39,6 +39,7 @@ import com.fingerprintjs.android.fpjs_pro_demo.domain.smart_signals.SmartSignal
 import com.fingerprintjs.android.fpjs_pro_demo.domain.smart_signals.SmartSignalInfo
 import com.fingerprintjs.android.fpjs_pro_demo.domain.smart_signals.SmartSignals
 import com.fingerprintjs.android.fpjs_pro_demo.domain.smart_signals.SmartSignalsError
+import com.fingerprintjs.android.fpjs_pro_demo.domain.smart_signals.SmartSignalsResponse
 import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.views.event_details_view.tabs.PrettifiedProperty
 import com.fingerprintjs.android.fpjs_pro_demo.utils.detectionStatusString
 import com.fingerprintjs.android.fpjs_pro_demo.utils.epochMillisToIsoString
@@ -49,8 +50,9 @@ import com.fingerprintjs.android.fpjs_pro_demo.utils.getVpnNoteString
 import com.fingerprintjs.android.fpjs_pro_demo.utils.getVpnStatusString
 import com.fingerprintjs.android.fpjs_pro_demo.utils.toJsonMap
 import com.fingerprintjs.android.fpjs_pro_demo.utils.toJsonObject
+import com.github.michaelbull.result.get
+import com.github.michaelbull.result.getError
 import com.github.michaelbull.result.getOrElse
-import com.github.michaelbull.result.recoverIf
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -61,7 +63,7 @@ import kotlin.math.round
 class HomeScreenUiStateCreator @Inject constructor(
     private val json: Json,
 ) {
-    @Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod", "ReturnCount")
+    @Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
     fun HomeScreenUiState.Content.Companion.create(
         fingerprintSdkResponse: FingerprintJSProResult,
         smartSignalsData: SmartSignalsData,
@@ -82,8 +84,6 @@ class HomeScreenUiStateCreator @Inject constructor(
             onReload = onReload
         )
         val networkError = HomeScreenUiState.Content.Error.Network(onReload = onReload)
-        val secretApiKeyMismatchError =
-            HomeScreenUiState.Content.Error.SecretApiKeyMismatch(onGotoApiKeysSettings = onGotoApiKeysSettings)
 
         val fingerprintSuccessResult = fingerprintSdkResponse
             .getOrElse { error ->
@@ -132,42 +132,9 @@ class HomeScreenUiStateCreator @Inject constructor(
                 }
             }
 
-        val smartSignalsSuccessResult: SmartSignals? =
-            if (smartSignalsData is SmartSignalsData.Data) {
-                smartSignalsData.smartSignalsResponse
-                    .recoverIf(
-                        predicate = {
-                            it is SmartSignalsError.EndpointInfoNotSetInApp ||
-                                it is SmartSignalsError.BasicAuthCredentialsNotSetInApp
-                        },
-                        transform = { null }
-                    )
-                    .getOrElse { error ->
-                        return when (error) {
-                            SmartSignalsError.EndpointInfoNotSetInApp -> unknownError // unreachable
-                            SmartSignalsError.BasicAuthCredentialsNotSetInApp -> unknownError // unreachable
-                            SmartSignalsError.FeatureNotEnabled -> unknownError
-                            SmartSignalsError.RequestNotFound -> secretApiKeyMismatchError
-                            SmartSignalsError.SubscriptionNotActive -> secretApiKeyMismatchError
-                            SmartSignalsError.TokenNotFound -> HomeScreenUiState.Content.Error.SecretApiKeyInvalid(
-                                onGotoApiKeysSettings = onGotoApiKeysSettings
-                            )
-
-                            SmartSignalsError.TokenRequired -> unknownError
-                            SmartSignalsError.UnknownApiError -> unknownError
-                            SmartSignalsError.WrongRegion -> secretApiKeyMismatchError
-                            is SmartSignalsError.NetworkError -> networkError
-                            SmartSignalsError.ParseError -> unknownError
-                            SmartSignalsError.Unknown -> unknownError
-                        }
-                    }
-            } else {
-                null
-            }
-
         return HomeScreenUiState.Content.LoadingOrSuccess.create(
             fingerprintJSProResponse = fingerprintSuccessResult,
-            smartSignals = smartSignalsSuccessResult,
+            smartSignalsResponse = (smartSignalsData as? SmartSignalsData.Data)?.smartSignalsResponse,
             isLoading = isLoading,
             isSmartSignalsLoading = isSmartSignalsLoading,
             isAnyLocationPermissionGranted = isAnyLocationPermissionGranted,
@@ -181,7 +148,7 @@ class HomeScreenUiStateCreator @Inject constructor(
     @Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
     fun HomeScreenUiState.Content.LoadingOrSuccess.Companion.create(
         fingerprintJSProResponse: FingerprintResponse,
-        smartSignals: SmartSignals?, // null indicates that endpoint info or credentials are not set
+        smartSignalsResponse: SmartSignalsResponse?, // null indicates that smart signals are not loaded yet
         isLoading: Boolean,
         isSmartSignalsLoading: Boolean,
         isAnyLocationPermissionGranted: Boolean = false,
@@ -190,6 +157,10 @@ class HomeScreenUiStateCreator @Inject constructor(
         onPutToClipboard: (String) -> Unit = {},
         onSignupPromptClicked: () -> Unit = {},
     ): HomeScreenUiState.Content.LoadingOrSuccess {
+        val smartSignals = smartSignalsResponse?.get()
+        val smartSignalsUnavailableValue =
+            smartSignalsResponse?.getError()?.toPropertyValue() ?: StringConstants.NOT_AVAILABLE
+
         // Checking the values from FingerprintResponse for unavailability
         // is very inconvenient now. It will be improved in the future releases of the SDK.
         fun String.dropEssentiallyEmpty(): String? = takeIf {
@@ -213,7 +184,7 @@ class HomeScreenUiStateCreator @Inject constructor(
             return PrettifiedProperty(
                 name = name,
                 value = when (smartSignalsInfo) {
-                    null -> StringConstants.NOT_AVAILABLE
+                    null -> smartSignalsUnavailableValue
                     is SmartSignalInfo.Success -> smartSignalsInfo.typedData.value()
                     is SmartSignalInfo.Error -> StringConstants.NOT_AVAILABLE
                     is SmartSignalInfo.ParseError -> StringConstants.NOT_AVAILABLE
@@ -235,10 +206,11 @@ class HomeScreenUiStateCreator @Inject constructor(
         fun identificationProperty(
             name: String,
             value: String?,
+            unavailableValue: String = StringConstants.NOT_AVAILABLE,
         ): PrettifiedProperty {
             return PrettifiedProperty(
                 name = name,
-                value = value ?: StringConstants.NOT_AVAILABLE,
+                value = value ?: unavailableValue,
                 isValueFaded = value == null,
             )
         }
@@ -249,7 +221,11 @@ class HomeScreenUiStateCreator @Inject constructor(
             value: T.() -> String?,
         ): PrettifiedProperty {
             val extracted = (smartSignals?.let(from) as? SmartSignalInfo.Success)?.typedData?.value()
-            return identificationProperty(name = name, value = extracted)
+            return identificationProperty(
+                name = name,
+                value = extracted,
+                unavailableValue = smartSignalsUnavailableValue,
+            )
         }
 
         return HomeScreenUiState.Content.LoadingOrSuccess(
@@ -513,5 +489,21 @@ class HomeScreenUiStateCreator @Inject constructor(
             }
         }
         return json.encodeToString(map.toJsonObject()).replace("""\\""", """\""")
+    }
+
+    private fun SmartSignalsError.toPropertyValue(): String = when (this) {
+        SmartSignalsError.TokenNotFound -> StringConstants.INVALID_SECRET_KEY
+        SmartSignalsError.RequestNotFound -> StringConstants.SECRET_KEY_MISMATCH
+        SmartSignalsError.WrongRegion -> StringConstants.WRONG_REGION
+        SmartSignalsError.SubscriptionNotActive -> StringConstants.SUBSCRIPTION_INACTIVE
+        SmartSignalsError.FeatureNotEnabled -> StringConstants.NOT_ENABLED
+        SmartSignalsError.Timeout -> StringConstants.TIMED_OUT
+        is SmartSignalsError.NetworkError -> StringConstants.NETWORK_ERROR
+        SmartSignalsError.TokenRequired,
+        SmartSignalsError.UnknownApiError,
+        SmartSignalsError.ParseError,
+        SmartSignalsError.Unknown,
+        SmartSignalsError.EndpointInfoNotSetInApp,
+        SmartSignalsError.BasicAuthCredentialsNotSetInApp -> StringConstants.NOT_AVAILABLE
     }
 }
