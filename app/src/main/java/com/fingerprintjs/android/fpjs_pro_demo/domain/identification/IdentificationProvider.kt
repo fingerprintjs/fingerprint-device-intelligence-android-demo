@@ -28,7 +28,7 @@ data class VisitorIdResponse(
 
 class IdentificationProvider @Inject constructor(
     customApiKeysUseCase: CustomApiKeysUseCase,
-    @Named("networkTimeoutMillis") private val networkTimeoutMillis: Int,
+    @param:Named("networkTimeoutMillis") private val networkTimeoutMillis: Int,
     @Named("defaultEndpointUrl") defaultEndpointUrl: Lazy<String>,
     private val app: App,
     private val scope: CoroutineScope,
