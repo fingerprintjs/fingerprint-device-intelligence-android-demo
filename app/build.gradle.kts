@@ -73,6 +73,7 @@ android {
         // includes an option of mocking responses of Fingerprint's servers.
         debug {
             buildConfigField("boolean", "ALLOW_MOCKS", "true")
+            manifestPlaceholders["firebaseCollectionEnabled"] = false
         }
         // Production release build variant
         release {
@@ -80,6 +81,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
             buildConfigField("boolean", "ALLOW_MOCKS", "false")
+            manifestPlaceholders["firebaseCollectionEnabled"] = true
             ndk {
                 debugSymbolLevel = "FULL"
             }
@@ -92,6 +94,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             buildConfigField("boolean", "ALLOW_MOCKS", "true")
+            manifestPlaceholders["firebaseCollectionEnabled"] = false
             ndk {
                 debugSymbolLevel = "FULL"
             }
