@@ -9,6 +9,15 @@ object StringConstants {
     // Signal disabled message
     const val SIGNAL_DISABLED = "Signal disabled for your account"
 
+    // Smart signals error values
+    const val INVALID_SECRET_KEY = "Invalid secret key"
+    const val SECRET_KEY_MISMATCH = "Secret key mismatch"
+    const val WRONG_REGION = "Wrong region"
+    const val SUBSCRIPTION_INACTIVE = "Subscription inactive"
+    const val NOT_ENABLED = "Not enabled"
+    const val TIMED_OUT = "Timed out"
+    const val NETWORK_ERROR = "Network error"
+
     // Property names
     const val EVENT_ID = "Event ID"
     const val VISITOR_ID = "Visitor ID"
