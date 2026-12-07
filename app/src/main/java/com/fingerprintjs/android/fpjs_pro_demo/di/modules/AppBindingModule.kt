@@ -3,6 +3,8 @@ package com.fingerprintjs.android.fpjs_pro_demo.di.modules
 import android.app.Application
 import android.content.Context
 import com.fingerprintjs.android.fpjs_pro_demo.App
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorderImpl
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashContextRecorder
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashContextRecorderImpl
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashReporter
@@ -44,4 +46,7 @@ interface AppBindingModule {
 
     @Binds
     fun bindErrorRecorder(impl: ErrorRecorderImpl): ErrorRecorder
+
+    @Binds
+    fun bindBreadcrumbRecorder(impl: BreadcrumbRecorderImpl): BreadcrumbRecorder
 }
