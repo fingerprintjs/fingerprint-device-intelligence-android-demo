@@ -19,7 +19,7 @@ import com.fingerprintjs.android.fpjs_pro_demo.utils.PermissionUtils.isAnyLocati
 class MainActivity : ComponentActivity() {
     val locationPermissionRequest = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ -> }
+    ) { results -> getAppComponent().breadcrumbRecorder.permissionsResult(results) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
