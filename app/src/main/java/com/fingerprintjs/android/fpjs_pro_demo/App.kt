@@ -18,6 +18,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         appComponent.crashReportingCoordinator.start()
+        appComponent.analyticsCoordinator.start()
     }
 
     private fun createAppComponent(): AppComponent =
