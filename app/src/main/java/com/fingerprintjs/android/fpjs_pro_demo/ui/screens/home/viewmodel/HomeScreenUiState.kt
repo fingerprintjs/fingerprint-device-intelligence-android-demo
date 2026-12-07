@@ -50,10 +50,12 @@ data class HomeScreenUiState(
             val isLoading: Boolean,
             val isSmartSignalsLoading: Boolean,
             val isSignupPromptShown: Boolean,
+            val apiKeysPromptDescription: String?,
             val rawJson: String?,
             val prettifiedProps: List<PrettifiedProperty>,
             val onSignupPromptClicked: () -> Unit,
             val onHideSignupPromptClicked: () -> Unit,
+            val onGotoApiKeysSettings: () -> Unit,
         ) : Content {
             companion object
         }

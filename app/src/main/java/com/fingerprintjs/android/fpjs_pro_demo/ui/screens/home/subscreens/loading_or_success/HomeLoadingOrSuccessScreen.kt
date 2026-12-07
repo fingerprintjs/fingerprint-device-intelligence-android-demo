@@ -17,6 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fingerprintjs.android.fpjs_pro_demo.ui.kit.Shimmable
@@ -24,6 +28,7 @@ import com.fingerprintjs.android.fpjs_pro_demo.ui.kit.ShimmableState
 import com.fingerprintjs.android.fpjs_pro_demo.ui.kit.verticalExpandTransition
 import com.fingerprintjs.android.fpjs_pro_demo.ui.kit.verticalShrinkTransition
 import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.viewmodel.HomeScreenUiState
+import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.views.api_keys_prompt_view.ApiKeysPromptView
 import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.views.event_details_view.EventDetailsView
 import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.views.signup_prompt_view.SignupPromptView
 import com.fingerprintjs.android.fpjs_pro_demo.ui.theme.AppTheme
@@ -102,6 +107,22 @@ fun HomeLoadingOrSuccessScreen(
                 )
             }
             Spacer(modifier = Modifier.height(32.dp))
+            var lastApiKeysPromptDescription by remember { mutableStateOf("") }
+            state.apiKeysPromptDescription?.let { lastApiKeysPromptDescription = it }
+            AnimatedVisibility(
+                visible = state.apiKeysPromptDescription != null,
+                enter = expandTransition,
+                exit = shrinkTransition,
+            ) {
+                Column {
+                    ApiKeysPromptView(
+                        modifier = Modifier.fillMaxWidth(),
+                        description = lastApiKeysPromptDescription,
+                        onGoToApiKeysClicked = state.onGotoApiKeysSettings,
+                    )
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+            }
             AnimatedVisibility(
                 visible = state.isSignupPromptShown,
                 enter = expandTransition,

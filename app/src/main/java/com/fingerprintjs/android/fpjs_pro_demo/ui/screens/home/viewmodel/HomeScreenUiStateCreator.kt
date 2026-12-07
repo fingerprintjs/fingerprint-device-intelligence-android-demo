@@ -142,6 +142,7 @@ class HomeScreenUiStateCreator @Inject constructor(
             onPutToClipboard = onPutToClipboard,
             onSmartSignalDocClicked = onSmartSignalDocClicked,
             onSignupPromptClicked = onSignupPromptClicked,
+            onGotoApiKeysSettings = onGotoApiKeysSettings,
         )
     }
 
@@ -156,6 +157,7 @@ class HomeScreenUiStateCreator @Inject constructor(
         onHideSignupPrompt: () -> Unit = {},
         onPutToClipboard: (String) -> Unit = {},
         onSignupPromptClicked: () -> Unit = {},
+        onGotoApiKeysSettings: () -> Unit = {},
     ): HomeScreenUiState.Content.LoadingOrSuccess {
         val smartSignals = smartSignalsResponse?.get()
         val smartSignalsUnavailableValue =
@@ -235,6 +237,7 @@ class HomeScreenUiStateCreator @Inject constructor(
             isLoading = isLoading,
             isSmartSignalsLoading = isSmartSignalsLoading,
             isSignupPromptShown = false,
+            apiKeysPromptDescription = smartSignalsResponse?.getError()?.toApiKeysPromptDescription(),
             prettifiedProps = listOfNotNull(
                 identificationProperty(
                     name = StringConstants.EVENT_ID,
@@ -433,6 +436,7 @@ class HomeScreenUiStateCreator @Inject constructor(
                 },
             onSignupPromptClicked = onSignupPromptClicked,
             onHideSignupPromptClicked = onHideSignupPrompt,
+            onGotoApiKeysSettings = onGotoApiKeysSettings,
         )
     }
 
@@ -504,5 +508,21 @@ class HomeScreenUiStateCreator @Inject constructor(
         SmartSignalsError.Unknown,
         SmartSignalsError.EndpointInfoNotSetInApp,
         SmartSignalsError.BasicAuthCredentialsNotSetInApp -> StringConstants.NOT_AVAILABLE
+    }
+
+    private fun SmartSignalsError.toApiKeysPromptDescription(): String? = when (this) {
+        SmartSignalsError.TokenNotFound -> StringConstants.INVALID_SECRET_KEY_DESCRIPTION
+        SmartSignalsError.RequestNotFound -> StringConstants.SECRET_KEY_MISMATCH_DESCRIPTION
+        SmartSignalsError.WrongRegion -> StringConstants.WRONG_REGION_DESCRIPTION
+        SmartSignalsError.SubscriptionNotActive,
+        SmartSignalsError.FeatureNotEnabled,
+        SmartSignalsError.Timeout,
+        is SmartSignalsError.NetworkError,
+        SmartSignalsError.TokenRequired,
+        SmartSignalsError.UnknownApiError,
+        SmartSignalsError.ParseError,
+        SmartSignalsError.Unknown,
+        SmartSignalsError.EndpointInfoNotSetInApp,
+        SmartSignalsError.BasicAuthCredentialsNotSetInApp -> null
     }
 }

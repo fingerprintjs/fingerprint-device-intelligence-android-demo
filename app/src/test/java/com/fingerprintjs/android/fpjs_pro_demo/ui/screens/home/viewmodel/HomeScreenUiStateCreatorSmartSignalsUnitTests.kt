@@ -87,6 +87,55 @@ class HomeScreenUiStateCreatorSmartSignalsUnitTests {
     }
 
     @Test
+    fun givenSmartSignalsKeyError_whenCreate_thenApiKeysPromptShownWithDescription() {
+        mapOf(
+            SmartSignalsError.TokenNotFound to StringConstants.INVALID_SECRET_KEY_DESCRIPTION,
+            SmartSignalsError.RequestNotFound to StringConstants.SECRET_KEY_MISMATCH_DESCRIPTION,
+            SmartSignalsError.WrongRegion to StringConstants.WRONG_REGION_DESCRIPTION,
+        ).forEach { (error, expectedDescription) ->
+            val content = create(smartSignalsData = SmartSignalsData.Data(Err(error)))
+                as HomeScreenUiState.Content.LoadingOrSuccess
+
+            TestCase.assertEquals("$error", expectedDescription, content.apiKeysPromptDescription)
+        }
+    }
+
+    @Test
+    fun givenSmartSignalsKeyError_whenGoToApiKeysClicked_thenApiKeysSettingsOpened() {
+        var isApiKeysSettingsOpened = false
+        val content = create(
+            smartSignalsData = SmartSignalsData.Data(Err(SmartSignalsError.TokenNotFound)),
+            onGotoApiKeysSettings = { isApiKeysSettingsOpened = true },
+        ) as HomeScreenUiState.Content.LoadingOrSuccess
+
+        content.onGotoApiKeysSettings()
+
+        TestCase.assertTrue(isApiKeysSettingsOpened)
+    }
+
+    @Test
+    fun givenSmartSignalsNotFixableInApiKeys_whenCreate_thenApiKeysPromptHidden() {
+        listOf(
+            SmartSignalsData.Loading,
+            SmartSignalsData.Data(Ok(stateMocks.smartSignals)),
+            SmartSignalsData.Data(Err(SmartSignalsError.SubscriptionNotActive)),
+            SmartSignalsData.Data(Err(SmartSignalsError.FeatureNotEnabled)),
+            SmartSignalsData.Data(Err(SmartSignalsError.Timeout)),
+            SmartSignalsData.Data(Err(SmartSignalsError.NetworkError(cause = IOException()))),
+            SmartSignalsData.Data(Err(SmartSignalsError.TokenRequired)),
+            SmartSignalsData.Data(Err(SmartSignalsError.UnknownApiError)),
+            SmartSignalsData.Data(Err(SmartSignalsError.ParseError)),
+            SmartSignalsData.Data(Err(SmartSignalsError.Unknown)),
+            SmartSignalsData.Data(Err(SmartSignalsError.EndpointInfoNotSetInApp)),
+            SmartSignalsData.Data(Err(SmartSignalsError.BasicAuthCredentialsNotSetInApp)),
+        ).forEach { smartSignalsData ->
+            val content = create(smartSignalsData = smartSignalsData) as HomeScreenUiState.Content.LoadingOrSuccess
+
+            TestCase.assertNull("$smartSignalsData", content.apiKeysPromptDescription)
+        }
+    }
+
+    @Test
     fun givenIdentificationError_whenCreate_thenFullScreenErrorShown() {
         val content = create(
             smartSignalsData = SmartSignalsData.Loading,
@@ -132,11 +181,13 @@ class HomeScreenUiStateCreatorSmartSignalsUnitTests {
     private fun create(
         smartSignalsData: SmartSignalsData,
         fingerprintSdkResponse: FingerprintJSProResult = Ok(stateMocks.fingerprintJSResponse),
+        onGotoApiKeysSettings: () -> Unit = {},
     ): HomeScreenUiState.Content = with(creator) {
         HomeScreenUiState.Content.create(
             fingerprintSdkResponse = fingerprintSdkResponse,
             smartSignalsData = smartSignalsData,
             isLoading = false,
+            onGotoApiKeysSettings = onGotoApiKeysSettings,
         )
     }
 
