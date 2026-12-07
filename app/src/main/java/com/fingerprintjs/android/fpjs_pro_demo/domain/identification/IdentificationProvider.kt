@@ -5,7 +5,7 @@ import com.fingerprint.android.FingerprintException
 import com.fingerprint.android.FingerprintFactory
 import com.fingerprintjs.android.fpjs_pro_demo.App
 import com.fingerprintjs.android.fpjs_pro_demo.constants.Credentials
-import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashContextRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.IdentificationReportingCoordinator
 import com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys.CustomApiKeysUseCase
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
@@ -27,12 +27,12 @@ data class VisitorIdResponse(
 )
 
 class IdentificationProvider @Inject constructor(
-    customApiKeysUseCase: CustomApiKeysUseCase,
+    private val customApiKeysUseCase: CustomApiKeysUseCase,
     @param:Named("networkTimeoutMillis") private val networkTimeoutMillis: Int,
     @Named("defaultEndpointUrl") defaultEndpointUrl: Lazy<String>,
     private val app: App,
     private val scope: CoroutineScope,
-    private val crashContextRecorder: CrashContextRecorder,
+    private val identificationReportingCoordinator: IdentificationReportingCoordinator,
 ) {
     private val secureRandom = SecureRandom()
 
@@ -54,6 +54,8 @@ class IdentificationProvider @Inject constructor(
 
     suspend fun getVisitorId(): VisitorIdResponse {
         val secret = "%08x".format(secureRandom.nextInt())
+        val customKeysEnabled = customApiKeysUseCase.state.first().enabled
+        identificationReportingCoordinator.onStarted()
         val result = withContext(Dispatchers.IO) {
             try {
                 Ok(fingerprintJs.first().getVisitorId(networkTimeoutMillis, mapOf<String, Any>("secret" to secret)))
@@ -61,7 +63,7 @@ class IdentificationProvider @Inject constructor(
                 Err(e.error)
             }
         }
-        crashContextRecorder.recordIdentification(result)
+        identificationReportingCoordinator.onFinished(result, customKeysEnabled)
         return VisitorIdResponse(result, secret)
     }
 }
