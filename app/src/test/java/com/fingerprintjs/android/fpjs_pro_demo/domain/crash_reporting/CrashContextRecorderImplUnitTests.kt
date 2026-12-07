@@ -106,28 +106,6 @@ class CrashContextRecorderImplUnitTests {
         TestCase.assertFalse(crashReporter.keys.containsValue("error description"))
     }
 
-    private class MockCrashReporter : CrashReporter {
-        val keys = mutableMapOf<String, Any>()
-        var recordedUserId: String? = null
-            private set
-
-        override fun recordException(throwable: Throwable) = Unit
-
-        override fun log(message: String) = Unit
-
-        override fun setKey(key: String, value: String) {
-            keys[key] = value
-        }
-
-        override fun setKey(key: String, value: Boolean) {
-            keys[key] = value
-        }
-
-        override fun setUserId(userId: String) {
-            recordedUserId = userId
-        }
-    }
-
     private companion object {
         val enabledEuState = CustomApiKeysState(
             public = "public-key-value",
