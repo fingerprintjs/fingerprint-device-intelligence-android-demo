@@ -7,10 +7,14 @@ import android.util.Base64
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import com.fingerprintjs.android.fpjs_pro_demo.di.AppScope
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder.StorageOperation
 import com.fingerprintjs.android.fpjs_pro_demo.storage.BackingStorage
 import com.fingerprintjs.android.fpjs_pro_demo.storage.StorageKey
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.onFailure
 import com.github.michaelbull.result.runCatching
+import com.github.michaelbull.result.toErrorIfNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -21,6 +25,7 @@ import javax.inject.Inject
 class SharedPreferencesStorage @Inject constructor(
     private val context: Context,
     private val scope: CoroutineScope,
+    private val errorRecorder: ErrorRecorder,
 ) : BackingStorage {
     private val encryptedSharedPreferencesSupported = android.os.Build.VERSION.SDK_INT >= 23
 
@@ -81,6 +86,7 @@ class SharedPreferencesStorage @Inject constructor(
                                 .commit()
                         }
                     }
+                        .onFailure { errorRecorder.recordStorageFailure(StorageOperation.Clear, null, it) }
                 }
         }
     }
@@ -93,18 +99,18 @@ class SharedPreferencesStorage @Inject constructor(
                     Base64.encodeToString(bytes, Base64.DEFAULT)
                 ).commit()
             }
+                .onFailure { errorRecorder.recordStorageFailure(StorageOperation.Write, key, it) }
         }
     }
 
     override suspend fun readData(key: StorageKey): Result<ByteArray, *> {
         return withContext(Dispatchers.IO) {
             runCatching {
-                val data = sharedPreferences.getString(
-                    key.representation,
-                    null
-                )!!
-                Base64.decode(data, Base64.DEFAULT)
+                sharedPreferences.getString(key.representation, null)
+                    ?.let { Base64.decode(it, Base64.DEFAULT) }
             }
+                .onFailure { errorRecorder.recordStorageFailure(StorageOperation.Read, key, it) }
+                .toErrorIfNull { NoSuchElementException(key.representation) }
         }
     }
 }
