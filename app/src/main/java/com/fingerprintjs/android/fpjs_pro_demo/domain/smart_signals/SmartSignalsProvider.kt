@@ -123,7 +123,11 @@ class SmartSignalsProvider @Inject constructor(
                     } else {
                         SmartSignalsError.NetworkError(cause = it.cause)
                     }
-                    is HttpClient.Error.Unknown -> SmartSignalsError.Unknown
+                    is HttpClient.Error.Unknown -> if (it.cause is IllegalArgumentException) {
+                        SmartSignalsError.TokenNotFound
+                    } else {
+                        SmartSignalsError.Unknown
+                    }
                 }
             }
             .andThen {

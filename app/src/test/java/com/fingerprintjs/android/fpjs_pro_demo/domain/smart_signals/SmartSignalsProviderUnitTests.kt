@@ -175,9 +175,20 @@ class SmartSignalsProviderUnitTests {
 
     @Test
     fun responseOf_unknownError_returnsUnknown() {
-        val result = responseFor(Err(HttpClient.Error.Unknown(IllegalArgumentException())))
+        val result = responseFor(Err(HttpClient.Error.Unknown(IllegalStateException())))
 
         TestCase.assertEquals(SmartSignalsError.Unknown, result.getError())
+    }
+
+    @Test
+    fun responseOf_invalidRequest_returnsTokenNotFoundOnlyWithCustomKeys() {
+        val httpResult = Err(HttpClient.Error.Unknown(IllegalArgumentException()))
+
+        val withCustomKeys = responseFor(httpResult = httpResult, isCustomKeys = true)
+        val withDefaultKeys = responseFor(httpResult = httpResult, isCustomKeys = false)
+
+        TestCase.assertEquals(SmartSignalsError.TokenNotFound, withCustomKeys.getError())
+        TestCase.assertEquals(SmartSignalsError.UnknownApiError, withDefaultKeys.getError())
     }
 
     @Test
