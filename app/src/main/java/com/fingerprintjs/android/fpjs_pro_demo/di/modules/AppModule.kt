@@ -2,10 +2,12 @@ package com.fingerprintjs.android.fpjs_pro_demo.di.modules
 
 import com.fingerprintjs.android.fpjs_pro_demo.constants.Credentials
 import com.fingerprintjs.android.fpjs_pro_demo.di.AppScope
-import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashReporter
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder
 import dagger.Module
 import dagger.Provides
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,9 +45,13 @@ class AppModule {
 
     @Provides
     @AppScope
-    fun provideApplicationCoroutineScope(crashReporter: CrashReporter): CoroutineScope {
-        val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-            crashReporter.recordException(throwable)
+    fun provideApplicationCoroutineScope(
+        errorRecorder: ErrorRecorder,
+        breadcrumbRecorder: BreadcrumbRecorder,
+    ): CoroutineScope {
+        val exceptionHandler = CoroutineExceptionHandler { context, throwable ->
+            breadcrumbRecorder.uncaughtCoroutineException(throwable)
+            errorRecorder.recordUncaughtCoroutineException(context[CoroutineName]?.name, throwable)
         }
         return CoroutineScope(
             SupervisorJob() + Dispatchers.Default + exceptionHandler
