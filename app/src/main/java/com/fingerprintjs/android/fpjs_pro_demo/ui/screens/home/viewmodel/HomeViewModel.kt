@@ -168,6 +168,7 @@ class HomeViewModel @Inject constructor(
         breadcrumbRecorder.userAction(UserAction.Copy)
         textToCopyMutable.emit(text)
     }
+
     private fun onGotoApiKeysSettings() = viewModelScope.launch { goToApiKeySettingsMutable.emit(Unit) }
 
     private var reloadCount = 0
