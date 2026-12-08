@@ -137,10 +137,10 @@ class AnalyticsRecorderImplUnitTests {
     }
 
     @Test
-    fun givenSmartSignalsLoaded_whenRecordSmartSignals_thenReportsViewed() {
+    fun givenSmartSignalsLoaded_whenRecordSmartSignals_thenReportsLoaded() {
         recorder.recordSmartSignals(Ok(stateMocks.smartSignals))
 
-        TestCase.assertEquals(listOf(AnalyticsEvent.SmartSignalsViewed), analyticsReporter.events)
+        TestCase.assertEquals(listOf(AnalyticsEvent.SmartSignalsLoaded), analyticsReporter.events)
     }
 
     @Test

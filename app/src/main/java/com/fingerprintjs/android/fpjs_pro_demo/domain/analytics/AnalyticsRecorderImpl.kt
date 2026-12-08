@@ -57,7 +57,7 @@ class AnalyticsRecorderImpl @Inject constructor(
 
     override fun recordSmartSignals(result: SmartSignalsResponse) {
         if (result.isOk) {
-            report(AnalyticsEvent.SmartSignalsViewed)
+            report(AnalyticsEvent.SmartSignalsLoaded)
         }
     }
 

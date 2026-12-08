@@ -21,7 +21,7 @@ sealed class AnalyticsEvent(
 
     data object CustomApiKeySet : AnalyticsEvent(name = "custom_api_key_set")
 
-    data object SmartSignalsViewed : AnalyticsEvent(name = "smart_signals_viewed")
+    data object SmartSignalsLoaded : AnalyticsEvent(name = "smart_signals_loaded")
 
     companion object {
         const val PARAM_SCREEN_NAME = "screen_name"

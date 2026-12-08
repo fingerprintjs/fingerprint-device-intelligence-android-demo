@@ -28,7 +28,7 @@ class AnalyticsEventUnitTests {
             AnalyticsEvent.IdentificationRequested to "identification_requested",
             AnalyticsEvent.IdentificationSucceeded to "identification_succeeded",
             AnalyticsEvent.CustomApiKeySet to "custom_api_key_set",
-            AnalyticsEvent.SmartSignalsViewed to "smart_signals_viewed",
+            AnalyticsEvent.SmartSignalsLoaded to "smart_signals_loaded",
         )
 
         expectedNames.forEach { (event, name) ->
