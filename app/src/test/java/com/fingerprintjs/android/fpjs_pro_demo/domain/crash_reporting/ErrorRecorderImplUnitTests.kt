@@ -12,6 +12,7 @@ import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecor
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder.StorageOperation
 import com.fingerprintjs.android.fpjs_pro_demo.storage.StorageKey
 import junit.framework.TestCase
+import kotlinx.serialization.SerializationException
 import org.junit.Test
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -104,6 +105,16 @@ class ErrorRecorderImplUnitTests {
         TestCase.assertTrue(exception is NonFatalError.Network)
         TestCase.assertEquals("Smart Signals request failed: SSLHandshakeException", exception.message)
         assertNothingSensitiveReported()
+    }
+
+    @Test
+    fun givenLibraryException_whenNetworkFailureRecorded_thenReportsNearestPlatformType() {
+        recorder.recordNetworkFailure(SerializationException(SENSITIVE_TEXT))
+
+        TestCase.assertEquals(
+            "Smart Signals request failed: IllegalArgumentException",
+            crashReporter.exceptions.single().message,
+        )
     }
 
     @Test
