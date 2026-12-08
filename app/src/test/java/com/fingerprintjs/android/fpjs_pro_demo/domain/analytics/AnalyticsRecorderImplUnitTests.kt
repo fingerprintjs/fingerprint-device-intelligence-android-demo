@@ -10,15 +10,52 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import dagger.Lazy
 import junit.framework.TestCase
+import org.junit.Before
 import org.junit.Test
 
 class AnalyticsRecorderImplUnitTests {
 
     private val analyticsReporter = MockAnalyticsReporter()
-    private val recorder = AnalyticsRecorderImpl(
-        analyticsReporter = analyticsReporter,
-        defaultEndpointUrl = Lazy { Configuration.Region.US.endpointUrl },
-    )
+    private val recorder = createRecorder(analyticsReporter)
+
+    @Before
+    fun setUp() {
+        recorder.recordApiKeys(CustomApiKeysState.Default)
+    }
+
+    @Test
+    fun givenDefaultsNotSet_whenEventsRecorded_thenNothingIsReported() {
+        val reporter = MockAnalyticsReporter()
+        val freshRecorder = createRecorder(reporter)
+
+        freshRecorder.recordScreen("Home")
+        freshRecorder.recordIdentificationRequested()
+
+        TestCase.assertTrue(reporter.events.isEmpty())
+    }
+
+    @Test
+    fun givenEventsBeforeDefaults_whenRecordApiKeys_thenEventsAreReportedInOrderAfterDefaults() {
+        val reporter = MockAnalyticsReporter()
+        val freshRecorder = createRecorder(reporter)
+        freshRecorder.recordScreen("Home")
+        freshRecorder.recordIdentificationRequested()
+
+        freshRecorder.recordApiKeys(enabledEuState)
+        freshRecorder.recordScreen("Settings")
+        freshRecorder.recordApiKeys(CustomApiKeysState.Default)
+
+        TestCase.assertEquals(
+            listOf(
+                AnalyticsEvent.ScreenView("Home"),
+                AnalyticsEvent.IdentificationRequested,
+                AnalyticsEvent.ScreenView("Settings"),
+            ),
+            reporter.events,
+        )
+        val regionOnFirstEvent = reporter.defaultParamsWhenFirstEventReported?.get(AnalyticsRecorderImpl.PARAM_REGION)
+        TestCase.assertEquals(Configuration.Region.EU.name, regionOnFirstEvent)
+    }
 
     @Test
     fun givenScreenName_whenRecordScreen_thenReportsScreenView() {
@@ -117,8 +154,13 @@ class AnalyticsRecorderImplUnitTests {
         val events = mutableListOf<AnalyticsEvent>()
         var defaultParams: Map<String, String> = emptyMap()
             private set
+        var defaultParamsWhenFirstEventReported: Map<String, String>? = null
+            private set
 
         override fun report(event: AnalyticsEvent) {
+            if (events.isEmpty()) {
+                defaultParamsWhenFirstEventReported = defaultParams
+            }
             events += event
         }
 
@@ -128,6 +170,11 @@ class AnalyticsRecorderImplUnitTests {
     }
 
     private companion object {
+        fun createRecorder(reporter: AnalyticsReporter) = AnalyticsRecorderImpl(
+            analyticsReporter = reporter,
+            defaultEndpointUrl = Lazy { Configuration.Region.US.endpointUrl },
+        )
+
         val enabledEuState = CustomApiKeysState(
             public = "public-key-value",
             secret = "secret-key-value",
