@@ -74,6 +74,13 @@ class BreadcrumbRecorderImplUnitTests {
     }
 
     @Test
+    fun givenNoAppForIntent_whenRecorded_thenLogsTarget() {
+        recorder.intentUnavailable(ErrorRecorder.IntentTarget.PlayStore)
+
+        TestCase.assertEquals(listOf("Intent: no app to open playstore"), crashReporter.logs)
+    }
+
+    @Test
     fun givenUncaughtCoroutineException_whenRecorded_thenLogsExceptionTypeOnly() {
         recorder.uncaughtCoroutineException(IllegalStateException("secret-key-value"))
 

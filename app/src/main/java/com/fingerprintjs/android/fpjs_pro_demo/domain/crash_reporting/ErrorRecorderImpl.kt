@@ -28,6 +28,7 @@ import javax.inject.Inject
 @AppScope
 class ErrorRecorderImpl @Inject constructor(
     private val crashReporter: CrashReporter,
+    private val breadcrumbRecorder: BreadcrumbRecorder,
 ) : ErrorRecorder {
 
     private val reportedStorageFailures = ConcurrentHashMap.newKeySet<String>()
@@ -73,7 +74,7 @@ class ErrorRecorderImpl @Inject constructor(
 
     override fun recordIntentFailure(target: ErrorRecorder.IntentTarget, throwable: Throwable) {
         if (throwable is ActivityNotFoundException) {
-            crashReporter.log("Intent: no app to open ${target.name}")
+            breadcrumbRecorder.intentUnavailable(target)
             return
         }
         crashReporter.recordException(NonFatalError.Intent(target, throwable.typeName()))

@@ -15,7 +15,7 @@ class IdentificationReportingCoordinatorUnitTests {
             crashReporter = crashReporter,
             defaultEndpointUrl = Lazy { Configuration.Region.US.endpointUrl },
         ),
-        errorRecorder = ErrorRecorderImpl(crashReporter),
+        errorRecorder = ErrorRecorderImpl(crashReporter, BreadcrumbRecorderImpl(crashReporter)),
         breadcrumbRecorder = BreadcrumbRecorderImpl(crashReporter),
     )
 

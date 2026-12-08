@@ -17,7 +17,7 @@ import java.io.IOException
 class ErrorRecorderImplUnitTests {
 
     private val crashReporter = MockCrashReporter()
-    private val recorder = ErrorRecorderImpl(crashReporter)
+    private val recorder = ErrorRecorderImpl(crashReporter, BreadcrumbRecorderImpl(crashReporter))
 
     @Test
     fun givenUnexpectedIdentificationError_whenRecorded_thenReportsIdentificationNonFatalWithStableCode() {
@@ -162,7 +162,8 @@ class ErrorRecorderImplUnitTests {
             }
         }
 
-        ErrorRecorderImpl(reporter).recordUncaughtCoroutineException(coroutineName = null, throwable = throwable)
+        ErrorRecorderImpl(reporter, BreadcrumbRecorderImpl(reporter))
+            .recordUncaughtCoroutineException(coroutineName = null, throwable = throwable)
 
         TestCase.assertEquals(listOf<Any?>("app_scope"), keyDuringRecord)
         TestCase.assertSame(throwable, crashReporter.exceptions.single())

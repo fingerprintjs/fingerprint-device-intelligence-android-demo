@@ -20,6 +20,8 @@ interface BreadcrumbRecorder {
 
     fun userAction(action: UserAction)
 
+    fun intentUnavailable(target: ErrorRecorder.IntentTarget)
+
     fun uncaughtCoroutineException(throwable: Throwable)
 
     enum class UserAction {

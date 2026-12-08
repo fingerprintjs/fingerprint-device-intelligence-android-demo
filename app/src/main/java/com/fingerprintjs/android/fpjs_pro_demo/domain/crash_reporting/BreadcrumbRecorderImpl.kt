@@ -49,6 +49,10 @@ class BreadcrumbRecorderImpl @Inject constructor(
         crashReporter.log("Action: ${action.name}")
     }
 
+    override fun intentUnavailable(target: ErrorRecorder.IntentTarget) {
+        crashReporter.log("Intent: no app to open ${target.name.lowercase()}")
+    }
+
     override fun uncaughtCoroutineException(throwable: Throwable) {
         crashReporter.log("Coroutine: uncaught ${throwable.typeName()}")
     }
