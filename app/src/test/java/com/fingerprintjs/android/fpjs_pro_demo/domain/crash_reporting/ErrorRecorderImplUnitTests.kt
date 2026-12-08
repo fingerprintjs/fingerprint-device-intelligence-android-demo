@@ -4,6 +4,7 @@ import com.fingerprint.android.ApiKeyNotFound
 import com.fingerprint.android.ClientTimeout
 import com.fingerprint.android.NetworkError
 import com.fingerprint.android.NetworkUnavailableError
+import com.fingerprint.android.RequestTimeout
 import com.fingerprint.android.ResponseCannotBeParsed
 import com.fingerprint.android.TooManyRequest
 import com.fingerprint.android.WrongRegion
@@ -12,7 +13,11 @@ import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecor
 import com.fingerprintjs.android.fpjs_pro_demo.storage.StorageKey
 import junit.framework.TestCase
 import org.junit.Test
-import java.io.IOException
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLHandshakeException
 
 class ErrorRecorderImplUnitTests {
 
@@ -33,11 +38,11 @@ class ErrorRecorderImplUnitTests {
     }
 
     @Test
-    fun givenNetworkOrRateLimitError_whenRecorded_thenNoNonFatal() {
+    fun givenOfflineTimeoutOrRateLimitError_whenRecorded_thenNoNonFatal() {
         listOf(
             NetworkUnavailableError(),
-            NetworkError(),
             ClientTimeout(),
+            RequestTimeout(REQUEST_ID, SENSITIVE_TEXT),
             TooManyRequest(REQUEST_ID, SENSITIVE_TEXT),
         ).forEach {
             recorder.recordIdentificationFailure(error = it, customKeysEnabled = false)
@@ -72,10 +77,33 @@ class ErrorRecorderImplUnitTests {
     }
 
     @Test
-    fun givenIoException_whenNetworkFailureRecorded_thenNoNonFatal() {
-        recorder.recordNetworkFailure(IOException(SENSITIVE_TEXT))
+    fun givenSdkNetworkError_whenRecorded_thenReportsIdentificationNonFatal() {
+        recorder.recordIdentificationFailure(error = NetworkError(), customKeysEnabled = false)
+
+        TestCase.assertTrue(crashReporter.exceptions.single() is NonFatalError.Identification)
+        assertNothingSensitiveReported()
+    }
+
+    @Test
+    fun givenOfflineOrTimeoutException_whenNetworkFailureRecorded_thenNoNonFatal() {
+        listOf(
+            UnknownHostException(SENSITIVE_TEXT),
+            ConnectException(SENSITIVE_TEXT),
+            NoRouteToHostException(SENSITIVE_TEXT),
+            SocketTimeoutException(SENSITIVE_TEXT),
+        ).forEach { recorder.recordNetworkFailure(it) }
 
         TestCase.assertTrue(crashReporter.exceptions.isEmpty())
+    }
+
+    @Test
+    fun givenOtherIoException_whenNetworkFailureRecorded_thenReportsNetworkNonFatalWithTypeOnly() {
+        recorder.recordNetworkFailure(SSLHandshakeException(SENSITIVE_TEXT))
+
+        val exception = crashReporter.exceptions.single()
+        TestCase.assertTrue(exception is NonFatalError.Network)
+        TestCase.assertEquals("Smart Signals request failed: SSLHandshakeException", exception.message)
+        assertNothingSensitiveReported()
     }
 
     @Test
@@ -107,6 +135,13 @@ class ErrorRecorderImplUnitTests {
         recorder.recordHttpFailure(statusCode = 403, customKeysEnabled = false)
 
         TestCase.assertTrue(crashReporter.exceptions.single() is NonFatalError.Network)
+    }
+
+    @Test
+    fun givenRateLimitResponse_whenBuiltInKeysUsed_thenNoNonFatal() {
+        recorder.recordHttpFailure(statusCode = 429, customKeysEnabled = false)
+
+        TestCase.assertTrue(crashReporter.exceptions.isEmpty())
     }
 
     @Test
