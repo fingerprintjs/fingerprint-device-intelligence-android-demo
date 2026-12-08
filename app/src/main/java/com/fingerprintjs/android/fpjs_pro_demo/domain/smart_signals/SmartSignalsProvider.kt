@@ -4,12 +4,14 @@ import com.fingerprintjs.android.fpjs_pro_demo.constants.Protected
 import com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys.CustomApiKeysUseCase
 import com.fingerprintjs.android.fpjs_pro_demo.network.HttpClient
 import com.github.michaelbull.result.Err
+import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.mapError
 import kotlinx.coroutines.flow.first
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okio.ByteString.Companion.encodeUtf8
+import java.io.InterruptedIOException
 import javax.inject.Inject
 
 internal data class SmartSignalsRequest(
@@ -98,26 +100,49 @@ class SmartSignalsProvider @Inject constructor(
             )
         }
 
-        return httpClient.request(
-            url = request.url,
-            headers = request.headers,
+        return responseOf(
+            httpResult = httpClient.request(
+                url = request.url,
+                headers = request.headers,
+            ),
+            parser = smartSignalsBodyParser,
+            isCustomKeys = customKeysState.enabled,
         )
+    }
+
+    companion object {
+        internal fun responseOf(
+            httpResult: Result<HttpClient.Response, HttpClient.Error<*>>,
+            parser: SmartSignalsBodyParser,
+            isCustomKeys: Boolean,
+        ): SmartSignalsResponse = httpResult
             .mapError {
                 when (it) {
-                    is HttpClient.Error.IO -> SmartSignalsError.NetworkError(cause = it.cause)
-                    is HttpClient.Error.Unknown -> SmartSignalsError.Unknown
+                    is HttpClient.Error.IO -> if (it.cause is InterruptedIOException) {
+                        SmartSignalsError.Timeout
+                    } else {
+                        SmartSignalsError.NetworkError(cause = it.cause)
+                    }
+                    is HttpClient.Error.Unknown -> if (it.cause is IllegalArgumentException) {
+                        SmartSignalsError.TokenNotFound
+                    } else {
+                        SmartSignalsError.Unknown
+                    }
                 }
             }
             .andThen {
                 if (it.isSuccessful) {
-                    smartSignalsBodyParser.parseSmartSignals(it.body)
+                    parser.parseSmartSignals(it.body)
                         .mapError { SmartSignalsError.ParseError }
                 } else {
-                    smartSignalsBodyParser.parseSmartSignalsError(it.body).fold(
+                    parser.parseSmartSignalsError(it.body).fold(
                         success = { Err(it) },
                         failure = { Err(SmartSignalsError.ParseError) }
                     )
                 }
+            }
+            .mapError {
+                if (!isCustomKeys && it is SmartSignalsError.APIError) SmartSignalsError.UnknownApiError else it
             }
     }
 }

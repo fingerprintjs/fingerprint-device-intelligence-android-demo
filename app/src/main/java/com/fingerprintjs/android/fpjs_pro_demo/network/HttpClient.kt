@@ -42,12 +42,12 @@ class HttpClient @Inject constructor(private val client: OkHttpClient) {
         url: String,
         headers: Map<String, String>,
     ): Result<Response, Error<*>> {
-        val request: Request = Request.Builder()
-            .url(url)
-            .headers(headers.toHeaders())
-            .get()
-            .build()
         return runCatchingCancellable {
+            val request: Request = Request.Builder()
+                .url(url)
+                .headers(headers.toHeaders())
+                .get()
+                .build()
             client.newCall(request).executeAsync().use { response ->
                 withContext(Dispatchers.IO) {
                     Response(
