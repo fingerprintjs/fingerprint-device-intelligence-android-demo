@@ -77,7 +77,8 @@ class SharedPreferencesStorage @Inject constructor(
                 .forEach {
                     runCatching {
                         if (android.os.Build.VERSION.SDK_INT >= 24) {
-                            context.deleteSharedPreferences(it)
+                            val deleted = context.deleteSharedPreferences(it)
+                            if (!deleted) throw IOException("Deleting preferences failed")
                         } else {
                             val committed = context.getSharedPreferences(it, Context.MODE_PRIVATE)
                                 .edit()
