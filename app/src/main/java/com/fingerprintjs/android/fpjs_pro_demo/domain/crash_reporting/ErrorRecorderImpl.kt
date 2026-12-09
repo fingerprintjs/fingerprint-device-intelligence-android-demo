@@ -83,9 +83,10 @@ class ErrorRecorderImpl @Inject constructor(
     }
 
     override fun recordUncaughtCoroutineException(coroutineName: String?, throwable: Throwable) {
-        crashReporter.setKey(KEY_COROUTINE, coroutineName ?: APP_SCOPE_COROUTINE)
-        crashReporter.recordException(throwable)
-        crashReporter.setKey(KEY_COROUTINE, "")
+        crashReporter.recordException(
+            throwable = throwable,
+            keys = mapOf(KEY_COROUTINE to (coroutineName ?: APP_SCOPE_COROUTINE)),
+        )
     }
 
     private fun Error.isExpected(): Boolean = when (this) {

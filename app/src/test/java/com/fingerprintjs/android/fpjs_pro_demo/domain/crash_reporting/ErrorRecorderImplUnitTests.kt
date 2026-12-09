@@ -198,22 +198,29 @@ class ErrorRecorderImplUnitTests {
     }
 
     @Test
-    fun givenUncaughtCoroutineException_whenRecorded_thenReportsWithCoroutineKeyAndClearsIt() {
+    fun givenUncaughtCoroutineException_whenRecorded_thenAttachesCoroutineKeyToThatEventOnly() {
         val throwable = IllegalStateException()
-        val keyDuringRecord = mutableListOf<Any?>()
-        val reporter = object : CrashReporter by crashReporter {
-            override fun recordException(throwable: Throwable) {
-                keyDuringRecord += crashReporter.keys[ErrorRecorderImpl.KEY_COROUTINE]
-                crashReporter.recordException(throwable)
-            }
-        }
 
-        ErrorRecorderImpl(reporter, BreadcrumbRecorderImpl(reporter))
-            .recordUncaughtCoroutineException(coroutineName = null, throwable = throwable)
+        recorder.recordUncaughtCoroutineException(coroutineName = null, throwable = throwable)
 
-        TestCase.assertEquals(listOf<Any?>("app_scope"), keyDuringRecord)
         TestCase.assertSame(throwable, crashReporter.exceptions.single())
-        TestCase.assertEquals("", crashReporter.keys[ErrorRecorderImpl.KEY_COROUTINE])
+        TestCase.assertEquals(
+            mapOf(ErrorRecorderImpl.KEY_COROUTINE to "app_scope"),
+            crashReporter.exceptionKeys[throwable],
+        )
+        TestCase.assertFalse(crashReporter.keys.containsKey(ErrorRecorderImpl.KEY_COROUTINE))
+    }
+
+    @Test
+    fun givenNamedCoroutine_whenUncaughtExceptionRecorded_thenUsesCoroutineName() {
+        val throwable = IllegalStateException()
+
+        recorder.recordUncaughtCoroutineException(coroutineName = "loader", throwable = throwable)
+
+        TestCase.assertEquals(
+            mapOf(ErrorRecorderImpl.KEY_COROUTINE to "loader"),
+            crashReporter.exceptionKeys[throwable],
+        )
     }
 
     @Test
