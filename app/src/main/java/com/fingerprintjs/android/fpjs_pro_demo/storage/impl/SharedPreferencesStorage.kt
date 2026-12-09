@@ -1,6 +1,5 @@
 package com.fingerprintjs.android.fpjs_pro_demo.storage.impl
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
@@ -19,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import javax.inject.Inject
 
 @AppScope
@@ -71,7 +71,6 @@ class SharedPreferencesStorage @Inject constructor(
 
     // for now, let's not bother with migration, there is no important information to migrate
     // from the previous released version of the app
-    @SuppressLint("ApplySharedPref")
     private suspend fun clearPreviousSharedPreferences() {
         withContext(Dispatchers.IO) {
             sharedPrefsFileNameHistory.dropLast(1)
@@ -80,10 +79,11 @@ class SharedPreferencesStorage @Inject constructor(
                         if (android.os.Build.VERSION.SDK_INT >= 24) {
                             context.deleteSharedPreferences(it)
                         } else {
-                            context.getSharedPreferences(it, Context.MODE_PRIVATE)
+                            val committed = context.getSharedPreferences(it, Context.MODE_PRIVATE)
                                 .edit()
                                 .clear()
                                 .commit()
+                            if (!committed) throw IOException("Clearing preferences was not committed")
                         }
                     }
                         .onFailure { errorRecorder.recordStorageFailure(StorageOperation.Clear, null, it) }
@@ -94,10 +94,17 @@ class SharedPreferencesStorage @Inject constructor(
     override suspend fun writeData(bytes: ByteArray, key: StorageKey): Result<*, *> {
         return withContext(Dispatchers.IO) {
             runCatching {
-                sharedPreferences.edit().putString(
+                val committed = sharedPreferences.edit().putString(
                     key.representation,
                     Base64.encodeToString(bytes, Base64.DEFAULT)
                 ).commit()
+                if (!committed) {
+                    errorRecorder.recordStorageFailure(
+                        operation = StorageOperation.Write,
+                        key = key,
+                        throwable = IOException("Writing preferences was not committed"),
+                    )
+                }
             }
                 .onFailure { errorRecorder.recordStorageFailure(StorageOperation.Write, key, it) }
         }
