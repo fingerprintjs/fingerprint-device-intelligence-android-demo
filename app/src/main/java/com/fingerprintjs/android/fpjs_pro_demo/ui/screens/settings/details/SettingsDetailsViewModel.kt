@@ -52,13 +52,13 @@ class SettingsDetailsViewModel @Inject constructor(
 
     private suspend fun onLeave() {
         val currentState = _state.value?.customApiKeysState ?: return
+        val action = if (currentState.enabled) {
+            UserAction.SaveCustomKeysEnabled
+        } else {
+            UserAction.SaveCustomKeysDisabled
+        }
+        breadcrumbRecorder.userAction(action)
         if (customApiKeysUseCase.tryUpdate(currentState)) {
-            val action = if (currentState.enabled) {
-                UserAction.SaveCustomKeysEnabled
-            } else {
-                UserAction.SaveCustomKeysDisabled
-            }
-            breadcrumbRecorder.userAction(action)
             leave()
         } else {
             breadcrumbRecorder.userAction(UserAction.SaveCustomKeysRejected)
