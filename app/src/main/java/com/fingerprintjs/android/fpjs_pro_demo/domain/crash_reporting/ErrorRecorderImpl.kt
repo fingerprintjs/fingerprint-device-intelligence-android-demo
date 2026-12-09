@@ -20,9 +20,9 @@ import com.fingerprint.android.WrongRegion
 import com.fingerprintjs.android.fpjs_pro_demo.di.AppScope
 import com.fingerprintjs.android.fpjs_pro_demo.domain.identification.stableCode
 import com.fingerprintjs.android.fpjs_pro_demo.storage.StorageKey
+import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
-import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -110,7 +110,7 @@ class ErrorRecorderImpl @Inject constructor(
             UnknownHostException::class,
             ConnectException::class,
             NoRouteToHostException::class,
-            SocketTimeoutException::class,
+            InterruptedIOException::class,
         )
         private const val NO_KEY = "no key"
     }

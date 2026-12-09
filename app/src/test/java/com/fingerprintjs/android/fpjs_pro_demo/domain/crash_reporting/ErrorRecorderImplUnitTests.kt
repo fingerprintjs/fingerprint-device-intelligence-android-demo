@@ -14,6 +14,7 @@ import com.fingerprintjs.android.fpjs_pro_demo.storage.StorageKey
 import junit.framework.TestCase
 import kotlinx.serialization.SerializationException
 import org.junit.Test
+import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
@@ -92,6 +93,7 @@ class ErrorRecorderImplUnitTests {
             ConnectException(SENSITIVE_TEXT),
             NoRouteToHostException(SENSITIVE_TEXT),
             SocketTimeoutException(SENSITIVE_TEXT),
+            InterruptedIOException("timeout"),
         ).forEach { recorder.recordNetworkFailure(it) }
 
         TestCase.assertTrue(crashReporter.exceptions.isEmpty())
