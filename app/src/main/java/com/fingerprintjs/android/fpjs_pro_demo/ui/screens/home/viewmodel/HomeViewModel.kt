@@ -164,11 +164,7 @@ class HomeViewModel @Inject constructor(
     private fun onHideSignupPromptClicked() = viewModelScope.launch { showSignUpPromptUseCase.onHideRequested() }
     private fun onLaunchUrl(url: String) = viewModelScope.launch { externalLinkToOpenMutable.emit(url) }
 
-    private fun onPutToClipboard(text: String) = viewModelScope.launch {
-        breadcrumbRecorder.userAction(UserAction.Copy)
-        textToCopyMutable.emit(text)
-    }
-
+    private fun onPutToClipboard(text: String) = viewModelScope.launch { textToCopyMutable.emit(text) }
     private fun onGotoApiKeysSettings() = viewModelScope.launch { goToApiKeySettingsMutable.emit(Unit) }
 
     private var reloadCount = 0
