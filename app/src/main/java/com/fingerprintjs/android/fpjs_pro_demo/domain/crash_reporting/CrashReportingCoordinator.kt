@@ -16,6 +16,7 @@ class CrashReportingCoordinator @Inject constructor(
 
     fun start() {
         crashContextRecorder.recordBuild()
+        crashContextRecorder.recordDevice()
         customApiKeysUseCase.state
             .onEach(crashContextRecorder::recordApiKeys)
             .launchIn(scope)

@@ -1,5 +1,8 @@
 package com.fingerprintjs.android.fpjs_pro_demo.di.modules
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.provider.Settings
 import com.fingerprintjs.android.fpjs_pro_demo.constants.Credentials
 import com.fingerprintjs.android.fpjs_pro_demo.di.AppScope
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashReporter
@@ -25,6 +28,14 @@ class AppModule {
     @AppScope
     @Named("defaultEndpointUrl")
     fun provideDefaultEndpointUrl(): String = Credentials.endpointUrl
+
+    @Provides
+    @AppScope
+    @Named("androidId")
+    @SuppressLint("HardwareIds")
+    fun provideAndroidId(context: Context): String = runCatching {
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+    }.getOrNull().orEmpty()
 
     @Provides
     @AppScope
