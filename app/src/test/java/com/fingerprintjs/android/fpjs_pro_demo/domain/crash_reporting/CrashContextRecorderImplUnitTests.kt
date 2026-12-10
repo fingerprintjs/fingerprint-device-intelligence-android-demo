@@ -18,6 +18,7 @@ class CrashContextRecorderImplUnitTests {
     private val recorder = CrashContextRecorderImpl(
         crashReporter = crashReporter,
         defaultEndpointUrl = Lazy { Configuration.Region.US.endpointUrl },
+        androidId = "android-id-1",
     )
 
     @Test
@@ -30,6 +31,13 @@ class CrashContextRecorderImplUnitTests {
             BuildConfig.SDK_VERSION_NAME,
             crashReporter.keys[CrashContextRecorderImpl.KEY_SDK_VERSION],
         )
+    }
+
+    @Test
+    fun givenAndroidId_whenRecordDevice_thenSetsAndroidIdKey() {
+        recorder.recordDevice()
+
+        TestCase.assertEquals("android-id-1", crashReporter.keys[CrashContextRecorderImpl.KEY_ANDROID_ID])
     }
 
     @Test
@@ -80,6 +88,7 @@ class CrashContextRecorderImplUnitTests {
         val recorderWithCustomDefault = CrashContextRecorderImpl(
             crashReporter = crashReporter,
             defaultEndpointUrl = Lazy { "https://endpoint.example" },
+            androidId = "android-id-1",
         )
 
         recorderWithCustomDefault.recordApiKeys(CustomApiKeysState.Default)
@@ -104,6 +113,18 @@ class CrashContextRecorderImplUnitTests {
         TestCase.assertEquals("event-2", crashReporter.keys[CrashContextRecorderImpl.KEY_LAST_REQUEST_ID])
         TestCase.assertEquals("unknown_error", crashReporter.keys[CrashContextRecorderImpl.KEY_LAST_ERROR_CODE])
         TestCase.assertFalse(crashReporter.keys.containsValue("error description"))
+    }
+
+    @Test
+    fun givenRecordedIdentification_whenClearIdentification_thenClearsUserIdAndRequestKeys() {
+        recorder.recordIdentification(Ok(FingerprintResponse(eventId = "event-1", visitorId = "visitor-1")))
+        recorder.recordIdentification(Err(ApiKeyNotFound("event-2", "error description")))
+
+        recorder.clearIdentification()
+
+        TestCase.assertEquals("", crashReporter.recordedUserId)
+        TestCase.assertEquals("", crashReporter.keys[CrashContextRecorderImpl.KEY_LAST_REQUEST_ID])
+        TestCase.assertEquals("", crashReporter.keys[CrashContextRecorderImpl.KEY_LAST_ERROR_CODE])
     }
 
     private companion object {

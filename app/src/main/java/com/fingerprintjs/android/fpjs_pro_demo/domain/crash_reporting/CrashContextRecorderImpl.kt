@@ -14,12 +14,17 @@ import javax.inject.Named
 class CrashContextRecorderImpl @Inject constructor(
     private val crashReporter: CrashReporter,
     @param:Named("defaultEndpointUrl") private val defaultEndpointUrl: Lazy<String>,
+    @param:Named("androidId") private val androidId: String,
 ) : CrashContextRecorder {
 
     override fun recordBuild() {
         crashReporter.setKey(KEY_BUILD_TYPE, BuildConfig.BUILD_TYPE)
         crashReporter.setKey(KEY_ALLOW_MOCKS, BuildConfig.ALLOW_MOCKS)
         crashReporter.setKey(KEY_SDK_VERSION, BuildConfig.SDK_VERSION_NAME)
+    }
+
+    override fun recordDevice() {
+        crashReporter.setKey(KEY_ANDROID_ID, androidId)
     }
 
     override fun recordApiKeys(state: CustomApiKeysState) {
@@ -45,10 +50,17 @@ class CrashContextRecorderImpl @Inject constructor(
             }
     }
 
+    override fun clearIdentification() {
+        crashReporter.setUserId("")
+        crashReporter.setKey(KEY_LAST_REQUEST_ID, "")
+        crashReporter.setKey(KEY_LAST_ERROR_CODE, "")
+    }
+
     companion object {
         const val KEY_BUILD_TYPE = "build_type"
         const val KEY_ALLOW_MOCKS = "allow_mocks"
         const val KEY_SDK_VERSION = "sdk_version"
+        const val KEY_ANDROID_ID = "android_id"
         const val KEY_REGION = "region"
         const val KEY_USING_CUSTOM_API_KEY = "using_custom_api_key"
         const val KEY_USING_CUSTOM_ENDPOINT = "using_custom_endpoint"

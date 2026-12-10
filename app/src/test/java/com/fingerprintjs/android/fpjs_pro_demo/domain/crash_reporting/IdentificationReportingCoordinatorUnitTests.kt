@@ -14,6 +14,7 @@ class IdentificationReportingCoordinatorUnitTests {
         crashContextRecorder = CrashContextRecorderImpl(
             crashReporter = crashReporter,
             defaultEndpointUrl = Lazy { Configuration.Region.US.endpointUrl },
+            androidId = "android-id-1",
         ),
         errorRecorder = ErrorRecorderImpl(crashReporter, BreadcrumbRecorderImpl(crashReporter)),
         breadcrumbRecorder = BreadcrumbRecorderImpl(crashReporter),
