@@ -54,6 +54,12 @@ class CrashContextRecorderImpl @Inject constructor(
             }
     }
 
+    override fun clearIdentification() {
+        crashReporter.setUserId("")
+        crashReporter.setKey(KEY_LAST_REQUEST_ID, "")
+        crashReporter.setKey(KEY_LAST_ERROR_CODE, "")
+    }
+
     private fun Error.stableCode(): String = code ?: when (this) {
         is NetworkError -> "network_error"
         is NetworkUnavailableError -> "network_unavailable"

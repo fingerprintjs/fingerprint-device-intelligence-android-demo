@@ -115,6 +115,18 @@ class CrashContextRecorderImplUnitTests {
         TestCase.assertFalse(crashReporter.keys.containsValue("error description"))
     }
 
+    @Test
+    fun givenRecordedIdentification_whenClearIdentification_thenClearsUserIdAndRequestKeys() {
+        recorder.recordIdentification(Ok(FingerprintResponse(eventId = "event-1", visitorId = "visitor-1")))
+        recorder.recordIdentification(Err(ApiKeyNotFound("event-2", "error description")))
+
+        recorder.clearIdentification()
+
+        TestCase.assertEquals("", crashReporter.recordedUserId)
+        TestCase.assertEquals("", crashReporter.keys[CrashContextRecorderImpl.KEY_LAST_REQUEST_ID])
+        TestCase.assertEquals("", crashReporter.keys[CrashContextRecorderImpl.KEY_LAST_ERROR_CODE])
+    }
+
     private class MockCrashReporter : CrashReporter {
         val keys = mutableMapOf<String, Any>()
         var recordedUserId: String? = null

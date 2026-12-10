@@ -12,4 +12,6 @@ interface CrashContextRecorder {
     fun recordApiKeys(state: CustomApiKeysState)
 
     fun recordIdentification(result: FingerprintJSProResult)
+
+    fun clearIdentification()
 }
