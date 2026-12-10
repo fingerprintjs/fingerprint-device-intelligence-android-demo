@@ -21,7 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -158,8 +160,12 @@ fun NavScreen() {
 @Composable
 private fun ScreenViewRecorder(route: String?) {
     val analyticsRecorder = getAppComponent().analyticsRecorder
-    LaunchedEffect(route) {
-        Screen.from(route)?.let { analyticsRecorder.recordScreen(it.name) }
+    val screen = Screen.from(route)
+    var lastRecordedScreen by rememberSaveable { mutableStateOf<Screen?>(null) }
+    LaunchedEffect(screen) {
+        if (screen == null || screen == lastRecordedScreen) return@LaunchedEffect
+        analyticsRecorder.recordScreen(screen.name)
+        lastRecordedScreen = screen
     }
 }
 
