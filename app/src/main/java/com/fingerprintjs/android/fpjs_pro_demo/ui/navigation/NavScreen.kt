@@ -18,6 +18,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.fingerprintjs.android.fpjs_pro_demo.di.getAppComponent
 import com.fingerprintjs.android.fpjs_pro_demo.ui.kit.verticalExpandTransition
 import com.fingerprintjs.android.fpjs_pro_demo.ui.kit.verticalShrinkTransition
 import com.fingerprintjs.android.fpjs_pro_demo.ui.screens.home.HomeScreen
@@ -46,6 +48,10 @@ fun NavScreen() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val breadcrumbRecorder = getAppComponent().breadcrumbRecorder
+    LaunchedEffect(currentDestination?.route) {
+        Screen.from(currentDestination?.route)?.let { breadcrumbRecorder.screenOpened(it.name) }
+    }
     var navigationBarHeight by remember { mutableIntStateOf(0) }
 
     Scaffold(

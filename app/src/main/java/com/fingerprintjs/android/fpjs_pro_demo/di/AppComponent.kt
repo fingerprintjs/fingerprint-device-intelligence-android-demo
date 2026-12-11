@@ -4,8 +4,10 @@ import com.fingerprintjs.android.fpjs_pro_demo.App
 import com.fingerprintjs.android.fpjs_pro_demo.di.components.common.CommonComponent
 import com.fingerprintjs.android.fpjs_pro_demo.di.modules.AppBindingModule
 import com.fingerprintjs.android.fpjs_pro_demo.di.modules.AppModule
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashReporter
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashReportingCoordinator
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder
 import dagger.BindsInstance
 import dagger.Component
 
@@ -23,6 +25,8 @@ interface AppComponent : ViewModelProvidingComponent {
 
     val crashReporter: CrashReporter
     val crashReportingCoordinator: CrashReportingCoordinator
+    val errorRecorder: ErrorRecorder
+    val breadcrumbRecorder: BreadcrumbRecorder
 
     @Component.Builder
     interface Builder {

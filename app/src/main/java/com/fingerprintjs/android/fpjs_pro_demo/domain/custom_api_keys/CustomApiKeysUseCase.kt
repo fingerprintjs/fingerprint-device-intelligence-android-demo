@@ -2,12 +2,14 @@ package com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys
 
 import com.fingerprint.android.Configuration
 import com.fingerprintjs.android.fpjs_pro_demo.di.AppScope
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder
 import com.fingerprintjs.android.fpjs_pro_demo.storage.AppStorage
 import com.fingerprintjs.android.fpjs_pro_demo.storage.StorageKey
 import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.coroutines.coroutineBinding
 import com.github.michaelbull.result.get
+import com.github.michaelbull.result.onFailure
 import com.github.michaelbull.result.runCatching
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +23,7 @@ import javax.inject.Inject
 class CustomApiKeysUseCase @Inject constructor(
     private val appStorage: AppStorage,
     private val scope: CoroutineScope,
+    private val errorRecorder: ErrorRecorder,
 ) {
     private val _state = MutableSharedFlow<CustomApiKeysState>(replay = 1)
     val state: Flow<CustomApiKeysState> = _state.distinctUntilChanged()
@@ -60,7 +63,11 @@ class CustomApiKeysUseCase @Inject constructor(
             val public = appStorage.load(StorageKey.CustomPublicApiKey, String::class).bind()
             val secret = appStorage.load(StorageKey.CustomSecretApiKey, String::class).bind()
             val region = appStorage.load(StorageKey.CustomApiKeysServerRegion, String::class)
-                .andThen { runCatching { Configuration.Region.valueOf(it) } }.bind()
+                .andThen { region ->
+                    runCatching { Configuration.Region.valueOf(region) }
+                        .onFailure { errorRecorder.recordInvalidRegion() }
+                }
+                .bind()
             val enabled =
                 appStorage.load(StorageKey.CustomApiKeysEnabled, Boolean::class).bind()
             CustomApiKeysState(

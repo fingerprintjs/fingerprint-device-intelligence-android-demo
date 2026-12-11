@@ -1,8 +1,11 @@
 package com.fingerprintjs.android.fpjs_pro_demo.storage.impl
 
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder.StorageOperation
 import com.fingerprintjs.android.fpjs_pro_demo.storage.Serializer
 import com.fingerprintjs.android.fpjs_pro_demo.utils.toJsonElement
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.onFailure
 import com.github.michaelbull.result.runCatching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -15,6 +18,7 @@ import kotlin.reflect.KClass
 
 class JsonSerializer @Inject constructor(
     private val json: Json,
+    private val errorRecorder: ErrorRecorder,
 ) : Serializer {
 
     override suspend fun serialize(data: Any): Result<ByteArray, *> {
@@ -22,6 +26,7 @@ class JsonSerializer @Inject constructor(
             runCatching {
                 json.encodeToString(data.toJsonElement()).toByteArray(Charsets.UTF_8)
             }
+                .onFailure { errorRecorder.recordStorageFailure(StorageOperation.Serialize, null, it) }
         }
     }
 
@@ -34,6 +39,7 @@ class JsonSerializer @Inject constructor(
                     data.toString(Charsets.UTF_8)
                 )
             }
+                .onFailure { errorRecorder.recordStorageFailure(StorageOperation.Deserialize, null, it) }
         }
     }
 }

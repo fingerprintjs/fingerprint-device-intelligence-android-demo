@@ -5,6 +5,9 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import com.fingerprintjs.android.fpjs_pro_demo.constants.URLs
+import com.fingerprintjs.android.fpjs_pro_demo.di.getAppComponent
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder.UserAction
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder.IntentTarget
 import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.andThenRecover
@@ -13,8 +16,10 @@ import com.github.michaelbull.result.runCatching
 
 object IntentUtils {
     fun openUrl(context: Context, url: String) {
+        context.getAppComponent().breadcrumbRecorder.userAction(UserAction.OpenLink)
         openUrlInternal(context, url)
             .onFailure {
+                context.getAppComponent().errorRecorder.recordIntentFailure(IntentTarget.Url, it)
                 Toast.makeText(
                     context,
                     "Error opening URL",
@@ -24,6 +29,7 @@ object IntentUtils {
     }
 
     fun openAppInPlayStore(context: Context) {
+        context.getAppComponent().breadcrumbRecorder.userAction(UserAction.OpenPlayStore)
         playStoreCurrentAppUrl(context)
             .andThen { url ->
                 runCatching {
@@ -36,6 +42,7 @@ object IntentUtils {
                     .andThenRecover { openUrlInternal(context, url) }
             }
             .onFailure {
+                context.getAppComponent().errorRecorder.recordIntentFailure(IntentTarget.PlayStore, it)
                 Toast.makeText(
                     context,
                     "Error opening Play Store page",
@@ -54,7 +61,7 @@ object IntentUtils {
         }
     }
 
-    private fun playStoreCurrentAppUrl(context: Context): Result<String, *> {
+    private fun playStoreCurrentAppUrl(context: Context): Result<String, Throwable> {
         return runCatching {
             Uri.parse(URLs.playStoreListing)
                 .buildUpon()

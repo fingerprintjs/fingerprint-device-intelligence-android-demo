@@ -2,6 +2,8 @@ package com.fingerprintjs.android.fpjs_pro_demo.ui.screens.settings.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder.UserAction
 import com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys.CustomApiKeysState
 import com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys.CustomApiKeysUseCase
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +18,7 @@ import javax.inject.Inject
 
 class SettingsDetailsViewModel @Inject constructor(
     private val customApiKeysUseCase: CustomApiKeysUseCase,
+    private val breadcrumbRecorder: BreadcrumbRecorder,
 ) : ViewModel() {
     private val _state = MutableStateFlow<SettingsDetailsUiState?>(null)
     val state = _state.asStateFlow()
@@ -49,9 +52,16 @@ class SettingsDetailsViewModel @Inject constructor(
 
     private suspend fun onLeave() {
         val currentState = _state.value?.customApiKeysState ?: return
+        val action = if (currentState.enabled) {
+            UserAction.SaveCustomKeysEnabled
+        } else {
+            UserAction.SaveCustomKeysDisabled
+        }
+        breadcrumbRecorder.userAction(action)
         if (customApiKeysUseCase.tryUpdate(currentState)) {
             leave()
         } else {
+            breadcrumbRecorder.userAction(UserAction.SaveCustomKeysRejected)
             updateValidationPromptState {
                 SettingsDetailsUiState.ValidationPromptState.InvalidKeysState(
                     onCancel = { updateValidationPromptState { null } },
