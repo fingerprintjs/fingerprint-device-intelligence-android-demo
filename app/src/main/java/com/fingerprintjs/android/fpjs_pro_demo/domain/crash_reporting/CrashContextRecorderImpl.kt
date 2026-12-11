@@ -1,6 +1,5 @@
 package com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting
 
-import com.fingerprint.android.Configuration
 import com.fingerprintjs.android.fpjs_pro_demo.BuildConfig
 import com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys.CustomApiKeysState
 import com.fingerprintjs.android.fpjs_pro_demo.domain.identification.FingerprintJSProResult
@@ -30,8 +29,7 @@ class CrashContextRecorderImpl @Inject constructor(
     override fun recordApiKeys(state: CustomApiKeysState) {
         val defaultUrl = defaultEndpointUrl.get()
         val endpointUrl = state.endpointUrl(defaultUrl)
-        val region = Configuration.Region.entries.firstOrNull { it.endpointUrl == endpointUrl }
-        crashReporter.setKey(KEY_REGION, region?.name ?: UNKNOWN_REGION)
+        crashReporter.setKey(KEY_REGION, state.effectiveRegionName(defaultUrl))
         crashReporter.setKey(KEY_USING_CUSTOM_API_KEY, state.enabled)
         crashReporter.setKey(KEY_USING_CUSTOM_ENDPOINT, endpointUrl != defaultUrl)
         crashReporter.setKey(KEY_ENDPOINT_URL, endpointUrl)
@@ -67,6 +65,5 @@ class CrashContextRecorderImpl @Inject constructor(
         const val KEY_ENDPOINT_URL = "endpoint_url"
         const val KEY_LAST_REQUEST_ID = "last_request_id"
         const val KEY_LAST_ERROR_CODE = "last_error_code"
-        private const val UNKNOWN_REGION = "unknown"
     }
 }

@@ -11,7 +11,14 @@ data class CustomApiKeysState(
     fun endpointUrl(defaultEndpointUrl: String): String =
         if (enabled) region.endpointUrl else defaultEndpointUrl
 
+    fun effectiveRegionName(defaultEndpointUrl: String): String {
+        val endpointUrl = endpointUrl(defaultEndpointUrl)
+        return Configuration.Region.entries.firstOrNull { it.endpointUrl == endpointUrl }?.name ?: UNKNOWN_REGION
+    }
+
     companion object {
+        const val UNKNOWN_REGION = "unknown"
+
         val Default: CustomApiKeysState = CustomApiKeysState(
             public = "",
             secret = "",

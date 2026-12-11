@@ -1,6 +1,7 @@
 package com.fingerprintjs.android.fpjs_pro_demo.domain.smart_signals
 
 import com.fingerprintjs.android.fpjs_pro_demo.constants.Protected
+import com.fingerprintjs.android.fpjs_pro_demo.domain.analytics.AnalyticsRecorder
 import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder
 import com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys.CustomApiKeysUseCase
 import com.fingerprintjs.android.fpjs_pro_demo.network.HttpClient
@@ -67,6 +68,7 @@ class SmartSignalsProvider @Inject constructor(
     private val httpClient: HttpClient,
     private val smartSignalsBodyParser: SmartSignalsBodyParser,
     private val errorRecorder: ErrorRecorder,
+    private val analyticsRecorder: AnalyticsRecorder,
 ) {
 
     @Suppress("ReturnCount")
@@ -125,5 +127,6 @@ class SmartSignalsProvider @Inject constructor(
                     )
                 }
             }
+            .also(analyticsRecorder::recordSmartSignals)
     }
 }
