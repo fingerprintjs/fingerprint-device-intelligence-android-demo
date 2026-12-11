@@ -1,12 +1,15 @@
 package com.fingerprintjs.android.fpjs_pro_demo.domain.smart_signals
 
 import com.fingerprintjs.android.fpjs_pro_demo.constants.Protected
+import com.fingerprintjs.android.fpjs_pro_demo.domain.analytics.AnalyticsRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.ErrorRecorder
 import com.fingerprintjs.android.fpjs_pro_demo.domain.custom_api_keys.CustomApiKeysUseCase
 import com.fingerprintjs.android.fpjs_pro_demo.network.HttpClient
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.fold
 import com.github.michaelbull.result.mapError
+import com.github.michaelbull.result.onFailure
 import kotlinx.coroutines.flow.first
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okio.ByteString.Companion.encodeUtf8
@@ -64,6 +67,8 @@ class SmartSignalsProvider @Inject constructor(
     private val customApiKeysUseCase: CustomApiKeysUseCase,
     private val httpClient: HttpClient,
     private val smartSignalsBodyParser: SmartSignalsBodyParser,
+    private val errorRecorder: ErrorRecorder,
+    private val analyticsRecorder: AnalyticsRecorder,
 ) {
 
     @Suppress("ReturnCount")
@@ -102,6 +107,7 @@ class SmartSignalsProvider @Inject constructor(
             url = request.url,
             headers = request.headers,
         )
+            .onFailure { errorRecorder.recordNetworkFailure(it.cause) }
             .mapError {
                 when (it) {
                     is HttpClient.Error.IO -> SmartSignalsError.NetworkError(cause = it.cause)
@@ -111,13 +117,16 @@ class SmartSignalsProvider @Inject constructor(
             .andThen {
                 if (it.isSuccessful) {
                     smartSignalsBodyParser.parseSmartSignals(it.body)
+                        .onFailure { errorRecorder.recordSmartSignalsParseFailure() }
                         .mapError { SmartSignalsError.ParseError }
                 } else {
+                    errorRecorder.recordHttpFailure(it.code, customKeysState.enabled)
                     smartSignalsBodyParser.parseSmartSignalsError(it.body).fold(
                         success = { Err(it) },
                         failure = { Err(SmartSignalsError.ParseError) }
                     )
                 }
             }
+            .also(analyticsRecorder::recordSmartSignals)
     }
 }

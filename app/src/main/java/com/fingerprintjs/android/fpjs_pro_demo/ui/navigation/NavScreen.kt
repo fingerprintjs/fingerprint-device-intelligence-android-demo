@@ -50,6 +50,10 @@ fun NavScreen() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val breadcrumbRecorder = getAppComponent().breadcrumbRecorder
+    LaunchedEffect(currentDestination?.route) {
+        Screen.from(currentDestination?.route)?.let { breadcrumbRecorder.screenOpened(it.name) }
+    }
     var navigationBarHeight by remember { mutableIntStateOf(0) }
 
     ScreenViewRecorder(route = currentDestination?.route)

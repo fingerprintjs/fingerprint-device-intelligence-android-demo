@@ -4,7 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fingerprintjs.android.fpjs_pro_demo.BuildConfig
 import com.fingerprintjs.android.fpjs_pro_demo.constants.URLs
-import com.fingerprintjs.android.fpjs_pro_demo.domain.analytics.AnalyticsRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder.UserAction
 import com.fingerprintjs.android.fpjs_pro_demo.domain.identification.FingerprintJSProResult
 import com.fingerprintjs.android.fpjs_pro_demo.domain.identification.IdentificationProvider
 import com.fingerprintjs.android.fpjs_pro_demo.domain.identification.VisitorIdResponse
@@ -44,7 +45,7 @@ class HomeViewModel @Inject constructor(
     private val smartSignalsProvider: SmartSignalsProvider,
     private val homeScreenUiStateCreator: HomeScreenUiStateCreator,
     private val checkPermissionUseCase: CheckPermissionUseCase,
-    private val analyticsRecorder: AnalyticsRecorder,
+    private val breadcrumbRecorder: BreadcrumbRecorder,
 ) : ViewModel() {
 
     init {
@@ -143,17 +144,16 @@ class HomeViewModel @Inject constructor(
     }.shareIn(viewModelScope + Dispatchers.IO, started = SharingStarted.Eagerly, replay = 1)
 
     private fun onToggleMocking(): Job = viewModelScope.launch {
+        breadcrumbRecorder.userAction(UserAction.ToggleMocking)
         mockingState.update { it?.copy(enabled = !it.enabled) }
     }
 
     private fun onReload() = viewModelScope.launch {
+        breadcrumbRecorder.userAction(UserAction.Reload)
         fingerprintData.emit(Loading)
-        analyticsRecorder.recordIdentificationRequested()
         val visitorIdResponse = getRealOrStubbedFingerprintData()
-        analyticsRecorder.recordIdentification(visitorIdResponse.result)
         fingerprintData.emit(FingerprintData.Data(visitorIdResponse.result))
         val smartSignals = getSmartSignalData(visitorIdResponse)
-        analyticsRecorder.recordSmartSignals(smartSignals)
         fingerprintData.emit(FingerprintData.Data(visitorIdResponse.result, SmartSignalsData.Data(smartSignals)))
     }
 
@@ -163,6 +163,7 @@ class HomeViewModel @Inject constructor(
 
     private fun onHideSignupPromptClicked() = viewModelScope.launch { showSignUpPromptUseCase.onHideRequested() }
     private fun onLaunchUrl(url: String) = viewModelScope.launch { externalLinkToOpenMutable.emit(url) }
+
     private fun onPutToClipboard(text: String) = viewModelScope.launch { textToCopyMutable.emit(text) }
     private fun onGotoApiKeysSettings() = viewModelScope.launch { goToApiKeySettingsMutable.emit(Unit) }
 

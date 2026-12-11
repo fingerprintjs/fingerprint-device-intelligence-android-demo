@@ -6,9 +6,12 @@ import android.content.Context
 import android.os.Build
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import com.fingerprintjs.android.fpjs_pro_demo.di.getAppComponent
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.BreadcrumbRecorder.UserAction
 
 object ClipboardUtils {
     fun copyToClipboardAndNotifyUser(context: Context, payload: String) {
+        context.getAppComponent().breadcrumbRecorder.userAction(UserAction.Copy)
         try {
             val clipboardManager = ContextCompat.getSystemService(context, ClipboardManager::class.java)!!
             clipboardManager.setPrimaryClip(ClipData.newPlainText("", payload))
