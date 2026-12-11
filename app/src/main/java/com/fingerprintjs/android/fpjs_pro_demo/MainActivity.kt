@@ -11,10 +11,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.fingerprintjs.android.fpjs_pro_demo.di.getAppComponent
 import com.fingerprintjs.android.fpjs_pro_demo.ui.navigation.NavScreen
 import com.fingerprintjs.android.fpjs_pro_demo.ui.theme.AppTheme
 import com.fingerprintjs.android.fpjs_pro_demo.utils.PermissionUtils.isAnyLocationPermissionGranted
-import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 class MainActivity : ComponentActivity() {
     val locationPermissionRequest = registerForActivityResult(
@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
                 )
             )
         } catch (e: IllegalStateException) {
-            FirebaseCrashlytics.getInstance().recordException(e)
+            getAppComponent().crashReporter.recordException(e)
         }
     }
 }

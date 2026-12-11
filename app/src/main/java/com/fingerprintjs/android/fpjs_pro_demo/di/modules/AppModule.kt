@@ -1,7 +1,11 @@
 package com.fingerprintjs.android.fpjs_pro_demo.di.modules
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.provider.Settings
+import com.fingerprintjs.android.fpjs_pro_demo.constants.Credentials
 import com.fingerprintjs.android.fpjs_pro_demo.di.AppScope
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashReporter
 import dagger.Module
 import dagger.Provides
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -22,6 +26,19 @@ class AppModule {
 
     @Provides
     @AppScope
+    @Named("defaultEndpointUrl")
+    fun provideDefaultEndpointUrl(): String = Credentials.endpointUrl
+
+    @Provides
+    @AppScope
+    @Named("androidId")
+    @SuppressLint("HardwareIds")
+    fun provideAndroidId(context: Context): String = runCatching {
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+    }.getOrNull().orEmpty()
+
+    @Provides
+    @AppScope
     fun provideOkHttpClient(
         @Named("networkTimeoutMillis") networkTimeoutMillis: Int,
     ): OkHttpClient {
@@ -37,9 +54,9 @@ class AppModule {
 
     @Provides
     @AppScope
-    fun provideApplicationCoroutineScope(): CoroutineScope {
+    fun provideApplicationCoroutineScope(crashReporter: CrashReporter): CoroutineScope {
         val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-            FirebaseCrashlytics.getInstance().recordException(throwable)
+            crashReporter.recordException(throwable)
         }
         return CoroutineScope(
             SupervisorJob() + Dispatchers.Default + exceptionHandler

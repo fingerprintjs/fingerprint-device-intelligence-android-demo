@@ -3,6 +3,10 @@ package com.fingerprintjs.android.fpjs_pro_demo.di.modules
 import android.app.Application
 import android.content.Context
 import com.fingerprintjs.android.fpjs_pro_demo.App
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashContextRecorder
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashContextRecorderImpl
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.CrashReporter
+import com.fingerprintjs.android.fpjs_pro_demo.domain.crash_reporting.FirebaseCrashReporter
 import com.fingerprintjs.android.fpjs_pro_demo.domain.permissions.PermissionChecker
 import com.fingerprintjs.android.fpjs_pro_demo.domain.permissions.PermissionCheckerImpl
 import com.fingerprintjs.android.fpjs_pro_demo.storage.BackingStorage
@@ -29,4 +33,10 @@ interface AppBindingModule {
 
     @Binds
     fun bindBackingStorage(backingStorage: SharedPreferencesStorage): BackingStorage
+
+    @Binds
+    fun bindCrashReporter(crashReporter: FirebaseCrashReporter): CrashReporter
+
+    @Binds
+    fun bindCrashContextRecorder(impl: CrashContextRecorderImpl): CrashContextRecorder
 }
