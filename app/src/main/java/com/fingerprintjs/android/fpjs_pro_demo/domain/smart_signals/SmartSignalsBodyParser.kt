@@ -33,6 +33,12 @@ class SmartSignalsBodyParser @Inject constructor(
                 clonedApp = root.flatBoolSignal("cloned_app", rawKey = "clonedApp") {
                     SmartSignal.ClonedApp(it)
                 },
+                compromisedDeviceIntegrity = root.flatBoolSignal(
+                    v4Key = "compromised_device_integrity",
+                    rawKey = "compromisedDeviceIntegrity",
+                ) {
+                    SmartSignal.CompromisedDeviceIntegrity(it)
+                },
                 emulator = root.flatBoolSignal("emulator", rawKey = "emulator") {
                     SmartSignal.Emulator(it)
                 },
@@ -65,6 +71,7 @@ class SmartSignalsBodyParser @Inject constructor(
                     SmartSignal.ActiveCall(it)
                 },
                 identificationInfo = root.parseIdentificationInfo(),
+                deviceDetails = root.parseDeviceDetails(),
             )
         }.mapError { }
     }
@@ -310,6 +317,23 @@ class SmartSignalsBodyParser @Inject constructor(
         )
     }
 
+    private fun JsonObject.parseDeviceDetails(): SmartSignalInfo<SmartSignal.DeviceDetails> {
+        val rawKey = "deviceDetails"
+        val obj = get("device_details") as? JsonObject ?: return SmartSignalInfo.Disabled(rawKey)
+        return SmartSignalInfo.Success(
+            rawKey = rawKey,
+            typedData = SmartSignal.DeviceDetails(
+                manufacturer = (obj["device_manufacturer"] as? JsonPrimitive)?.contentOrNull
+                    ?.takeIfNotEssentiallyEmpty(),
+                model = (obj["device_model"] as? JsonPrimitive)?.contentOrNull
+                    ?.takeIfNotEssentiallyEmpty(),
+                osVersion = (obj["os_version"] as? JsonPrimitive)?.contentOrNull
+                    ?.takeIfNotEssentiallyEmpty(),
+            ),
+            rawData = obj,
+        )
+    }
+
     private fun String.isEssentiallyEmpty(): Boolean =
         this.isEmpty() ||
             this == "n\\a" ||
@@ -320,12 +344,12 @@ class SmartSignalsBodyParser @Inject constructor(
 
     private fun SmartSignalsErrorDto.toSmartSignalsError(): SmartSignalsError.APIError {
         return when (this.error.code) {
-            "TokenRequired" -> SmartSignalsError.TokenRequired
-            "TokenNotFound" -> SmartSignalsError.TokenNotFound
-            "SubscriptionNotActive" -> SmartSignalsError.SubscriptionNotActive
-            "WrongRegion" -> SmartSignalsError.WrongRegion
-            "FeatureNotEnabled" -> SmartSignalsError.FeatureNotEnabled
-            "RequestNotFound" -> SmartSignalsError.RequestNotFound
+            "secret_api_key_required" -> SmartSignalsError.TokenRequired
+            "secret_api_key_not_found" -> SmartSignalsError.TokenNotFound
+            "subscription_not_active" -> SmartSignalsError.SubscriptionNotActive
+            "wrong_region" -> SmartSignalsError.WrongRegion
+            "feature_not_enabled" -> SmartSignalsError.FeatureNotEnabled
+            "event_not_found" -> SmartSignalsError.RequestNotFound
             else -> SmartSignalsError.UnknownApiError
         }
     }

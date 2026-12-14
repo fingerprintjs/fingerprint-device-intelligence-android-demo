@@ -9,11 +9,30 @@ object StringConstants {
     // Signal disabled message
     const val SIGNAL_DISABLED = "Signal disabled for your account"
 
+    // Smart signals error values
+    const val INVALID_SECRET_KEY = "Invalid secret key"
+    const val SECRET_KEY_MISMATCH = "Secret key mismatch"
+    const val WRONG_REGION = "Wrong region"
+    const val SUBSCRIPTION_INACTIVE = "Subscription inactive"
+    const val NOT_ENABLED = "Not enabled"
+    const val TIMED_OUT = "Timed out"
+    const val NETWORK_ERROR = "Network error"
+
+    // API keys prompt descriptions
+    const val INVALID_SECRET_KEY_DESCRIPTION = "The provided secret API key is either missing or invalid. " +
+        "Please double-check that the key was entered correctly."
+    const val SECRET_KEY_MISMATCH_DESCRIPTION = "The provided secret API key is invalid. Make sure that provided " +
+        "public and secret API keys belong to the same application."
+    const val WRONG_REGION_DESCRIPTION = "The secret API key is not intended for the selected region. " +
+        "Visit Settings to change the region."
+
     // Property names
     const val EVENT_ID = "Event ID"
     const val VISITOR_ID = "Visitor ID"
     const val SUSPECT_SCORE = "Suspect Score"
     const val VISITOR_FOUND = "Visitor Found"
+    const val DEVICE = "Device"
+    const val OS_VERSION = "OS Version"
     const val CONFIDENCE = "Confidence"
     const val IP_ADDRESS = "IP Address"
     const val FIRST_SEEN_AT = "First Seen At"
@@ -22,6 +41,7 @@ object StringConstants {
     // Smart signal names
     const val ACTIVE_CALL = "Active Call"
     const val CLONED_APP = "Cloned App"
+    const val COMPROMISED_DEVICE_INTEGRITY = "Compromised Device Integrity"
     const val DEVELOPER_TOOLS = "Developer Tools"
     const val EMULATOR = "Emulator"
     const val FACTORY_RESET = "Factory Reset"

@@ -107,7 +107,7 @@ class HomeViewModel @Inject constructor(
             }
             .combine(showSignUpPromptUseCase.showAllowed) { uiState, showAllowed ->
                 if (uiState is HomeScreenUiState.Content.LoadingOrSuccess && !uiState.isLoading) {
-                    uiState.copy(isSignupPromptShown = showAllowed)
+                    uiState.copy(isSignupPromptShown = showAllowed && uiState.apiKeysPromptDescription == null)
                 } else {
                     uiState
                 }

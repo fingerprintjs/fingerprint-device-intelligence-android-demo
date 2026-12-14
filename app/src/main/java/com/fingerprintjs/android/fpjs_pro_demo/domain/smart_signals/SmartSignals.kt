@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonElement
 @Suppress("LongParameterList")
 class SmartSignals(
     val clonedApp: SmartSignalInfo<SmartSignal.ClonedApp>,
+    val compromisedDeviceIntegrity: SmartSignalInfo<SmartSignal.CompromisedDeviceIntegrity>,
     val emulator: SmartSignalInfo<SmartSignal.Emulator>,
     val factoryReset: SmartSignalInfo<SmartSignal.FactoryReset>,
     val frida: SmartSignalInfo<SmartSignal.Frida>,
@@ -23,6 +24,7 @@ class SmartSignals(
     val activeCall: SmartSignalInfo<SmartSignal.ActiveCall>,
     // Identification data from the GetEvents response (not smart signals)
     val identificationInfo: SmartSignalInfo<SmartSignal.IdentificationInfo>,
+    val deviceDetails: SmartSignalInfo<SmartSignal.DeviceDetails>,
 )
 
 sealed class SmartSignalInfo<out T : SmartSignal>(val rawKey: String) {
@@ -54,6 +56,11 @@ sealed class SmartSignal {
     @Serializable
     data class ClonedApp(
         val result: Boolean
+    ) : SmartSignal()
+
+    @Serializable
+    data class CompromisedDeviceIntegrity(
+        val result: Boolean,
     ) : SmartSignal()
 
     @Serializable
@@ -199,5 +206,12 @@ sealed class SmartSignal {
         val confidenceScore: Double,
         val firstSeenAt: Long,
         val lastSeenAt: Long,
+    ) : SmartSignal()
+
+    @Serializable
+    data class DeviceDetails(
+        val manufacturer: String? = null,
+        val model: String? = null,
+        val osVersion: String? = null,
     ) : SmartSignal()
 }
